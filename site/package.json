@@ -1,9 +1,9 @@
 {
-  "name": "zenmux-blog-preview",
+  "name": "zenmux-blog",
   "private": true,
   "type": "module",
   "scripts": {
-    "preview": "node build.mjs",
+    "generate": "node build.mjs",
     "test": "node --test test.mjs"
   },
   "dependencies": {

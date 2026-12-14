@@ -1,4 +1,4 @@
-name: Blog preview
+name: Publish ZenMux Blog
 on:
   pull_request_target:
     branches: [main]
@@ -9,7 +9,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: blog-preview-site
+  group: zenmux-blog-pages
   cancel-in-progress: false
 
 jobs:
@@ -39,22 +39,22 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Install locked dependencies
-        working-directory: preview
+        working-directory: site
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify preview generator
-        working-directory: preview
+      - name: Test the site generator
+        working-directory: site
         run: npm test
       - name: Build main and open PRs from data files
         id: build
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node preview/build.mjs --github
-      - name: Keep offline preview for one day
+        run: node site/build.mjs --github
+      - name: Archive the site for one day
         id: offline
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: blog-preview-${{ github.run_attempt }}
-          path: preview/site/
+          name: zenmux-blog-${{ github.run_attempt }}
+          path: site/dist/
           retention-days: 1
           if-no-files-found: error
       - name: Check public Pages configuration
@@ -64,18 +64,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ARCHIVE: ${{ steps.offline.outputs.artifact-url }}
         run: |
-          printf '[下载离线预览包](%s) · 解压打开 index.html · 保留一天\n' "$ARCHIVE" >> "$GITHUB_STEP_SUMMARY"
+          printf '[Download the site](%s) · Open index.html after extracting the archive. Available for one day.\n' "$ARCHIVE" >> "$GITHUB_STEP_SUMMARY"
           if gh api "repos/$GITHUB_REPOSITORY/pages" | jq -e '.public == true and .build_type == "workflow"' > /dev/null; then
             echo "pages=true" >> "$GITHUB_OUTPUT"
           else
             echo "pages=false" >> "$GITHUB_OUTPUT"
-            echo '无法确认 Pages 为公开站点且发布源为 GitHub Actions。本次仅生成离线包。' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Check that Pages is public and uses GitHub Actions. The site archive is available above.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Prepare public site
         if: steps.access.outputs.pages == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: preview/site/
+          path: site/dist/
           name: github-pages-${{ github.run_attempt }}
           retention-days: 1
 
@@ -110,8 +110,8 @@ jobs:
           PULLS: ${{ needs.build.outputs.pulls }}
         run: |
           base="${PAGE_URL%/}"
-          printf '### [查看全部原稿](%s/)\n\n' "$base" >> "$GITHUB_STEP_SUMMARY"
+          printf '### [Read the blog](%s/)\n\n' "$base" >> "$GITHUB_STEP_SUMMARY"
           for number in $PULLS; do
             [[ "$number" =~ ^[1-9][0-9]*$ ]] || exit 1
-            printf -- '- [预览 PR #%s](%s/pr/%s/)\n' "$number" "$base" "$number" >> "$GITHUB_STEP_SUMMARY"
+            printf -- '- [Read articles from #%s](%s/pr/%s/)\n' "$number" "$base" "$number" >> "$GITHUB_STEP_SUMMARY"
           done

@@ -1,7 +1,7 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const articlePath = /^articles\/(seo|geo)\/([a-z0-9]+(?:-[a-z0-9]+)*\.md)$/
+const articlePath = /^articles\/(insights|guides)\/([a-z0-9]+(?:-[a-z0-9]+)*\.md)$/
 const shaPattern = /^[a-f0-9]{40}$/
 const imagePath = /^assets\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(png|jpe?g|webp)$/i
 
@@ -28,7 +28,7 @@ function directory(path) {
 export function localArticles(folder, version) {
   const list = []
   if (!directory(folder)) return list
-  for (const source of ['seo', 'geo']) {
+  for (const source of ['insights', 'guides']) {
     const group = join(folder, source)
     if (!directory(group)) continue
     for (const entry of readdirSync(group, { withFileTypes: true })) {

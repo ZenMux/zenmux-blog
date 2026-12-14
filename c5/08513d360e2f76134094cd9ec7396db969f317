@@ -1,0 +1,36 @@
+README.md
+  s_3ea44b005fc636::t_49ed50106efc41 3,10-12,24,27
+.github/workflows/blog-preview.yml
+  s_3ea44b005fc636::t_0fcfd0b0f431bb 17-21,60,68,72,74,84,99-101
+preview/README.md
+  s_3ea44b005fc636::t_b457ef0205c890 3,7,9-11,19,27,29,44
+preview/render.mjs
+  s_3ea44b005fc636::t_0fcfd0b0f431bb 10,40,74
+preview/test.mjs
+  s_3ea44b005fc636::t_49ed50106efc41 286-298,302-305,310-311,313-316
+preview/build.mjs
+  s_3ea44b005fc636::t_0fcfd0b0f431bb 96-98
+.github/pull_request_template.md
+  s_3ea44b005fc636::t_49ed50106efc41 17-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "c508513d360e2f76134094cd9ec7396db969f317",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0fcfd0b0f431bb": 28,
+    "t_49ed50106efc41": 28,
+    "t_b457ef0205c890": 28
+  }
+}

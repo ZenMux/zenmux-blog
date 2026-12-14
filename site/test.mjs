@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -50,13 +51,15 @@ test('Both article formats render without scripts or external resources', async 
   assert.match(page, /href="https:\/\/zenmux.ai\/models"/)
   assert.match(page, /noindex,nofollow,noarchive/)
   assert.doesNotMatch(page, /<script|src="https?:|href="\/style/)
-  assert.match(page, /href="\.\.\/\.\.\/style.css"/)
+  const version = createHash('sha256').update(readFileSync(join(output, 'style.css'))).digest('hex').slice(0, 12)
+  assert.ok(page.includes(`href="../../style.css?v=${version}"`))
   const guides = getText(join(output, rows[1].path, 'index.html'))
   assert.match(guides, /<h3>Does a cache hit/)
   assert.match(guides, /<title>Example · ZenMux Blog<\/title>/)
   assert.match(guides, /<meta name="description" content="One paragraph\.">/)
   assert.match(guides, /<span>1 min read<\/span>/)
   const home = getText(join(output, 'index.html'))
+  assert.ok(home.includes(`href="style.css?v=${version}"`))
   assert.match(home, /<h1>ZenMux Blog<\/h1>/)
   for (const row of rows) assert.ok(home.includes(`href="${row.path}index.html"`))
 })

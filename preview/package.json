@@ -1,0 +1,13 @@
+{
+  "name": "zenmux-blog-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,136 @@
+preview/source.mjs
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-3,5-13,16-17,22-34,44-94,99,101-110
+  s_3ea44b005fc636::t_75c06c3671e5ad 4,14-15,18-21,35-43,95-98,100
+.github/workflows/blog-preview.yml
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-39,43-69,71-115
+  s_3ea44b005fc636::t_2e7802ce9bb555 40-42
+  s_3ea44b005fc636::t_b905f1f874520d 70
+.gitignore
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-3
+preview/README.md
+  s_3ea44b005fc636::t_d4d2d1835acf11 3,9,27
+  s_3ea44b005fc636::t_a4ffe3b5ddc9ad 33,39,43
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-2,4-6,8,10,12-20,22-26,28-32,34-38,40-41,44
+  s_3ea44b005fc636::t_37b48fedc6acfe 7,21
+  s_3ea44b005fc636::t_de09181d1bd7bf 11,42
+.github/pull_request_template.md
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-12,14-17
+  s_3ea44b005fc636::t_37b48fedc6acfe 13
+  s_3ea44b005fc636::t_d4d2d1835acf11 18
+preview/build.mjs
+  s_3ea44b005fc636::t_e9baafd98794f2 13,35,64,69,72-73,75-76,82,89,97,99,101,107
+  s_3ea44b005fc636::t_410c48f138bdfe 5,16,33,36-37,40-46,52,70,77,80
+  s_3ea44b005fc636::t_2e7802ce9bb555 68,74,78-79,81,83-86,115
+  s_3ea44b005fc636::t_a4ffe3b5ddc9ad 71
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-4,6-12,14-15,17-32,34,38-39,47-51,54-63,65-67,87-88,90-96,98,100,102-106,108-114,116-119
+  s_3ea44b005fc636::t_12ee8834efbb22 53
+preview/style.css
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-33,40-146
+  s_3ea44b005fc636::t_e9baafd98794f2 34-38
+  s_3ea44b005fc636::t_b905f1f874520d 39
+articles/geo/README.md
+  s_3ea44b005fc636::t_d4d2d1835acf11 1-2,4,6-7
+  s_3ea44b005fc636::t_37b48fedc6acfe 3,5
+preview/package.json
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-5,7-13
+  s_3ea44b005fc636::t_2e7802ce9bb555 6
+preview/article.mjs
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-2,4-10,12-15,17-36,39-67,69-73,76-109
+  s_3ea44b005fc636::t_75c06c3671e5ad 3,11,16,37-38,68,74-75
+articles/seo/README.md
+  s_3ea44b005fc636::t_37b48fedc6acfe 3,5
+  s_3ea44b005fc636::t_d4d2d1835acf11 1-2,4,6-7
+preview/render.mjs
+  s_3ea44b005fc636::t_410c48f138bdfe 57,76,78-79,121-122
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-18,20-23,25-39,41-56,58-64,66-73,90-91,93-120,124-132,134
+  s_3ea44b005fc636::t_e9baafd98794f2 24,40,65,75,77,81,92,123,133
+  s_3ea44b005fc636::t_b905f1f874520d 80
+  s_3ea44b005fc636::t_a4ffe3b5ddc9ad 19,74,82-89
+README.md
+  s_3ea44b005fc636::t_37b48fedc6acfe 15-16,34-42,45-46,55,62,65,71,78
+  s_3ea44b005fc636::t_d4d2d1835acf11 3,5-6,9-11,18,24
+  s_3ea44b005fc636::t_a4ffe3b5ddc9ad 26,81
+  s_3ea44b005fc636::t_de09181d1bd7bf 7-8,29,82-158
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-2,4,12-14,17,19-23,25,27-28,30-33,43-44,47-54,56-61,63-64,66-70,72-77,79-80
+preview/test.mjs
+  s_3ea44b005fc636::t_6b5652f49749a1 81-111,176,235,241-264
+  s_3ea44b005fc636::t_8bfbdf33647326 3,8,22-28,30,33-35,45,59,61-71,73-74,119,122,130,133,140,189,197-198,200,206
+  s_3ea44b005fc636::t_31e7d3cadc6d27 57-58,60,72,126-129,131-132,134-136,139
+  s_3ea44b005fc636::t_a4ffe3b5ddc9ad 79-80,112-113,115,117-118,120-121,123-125
+  s_3ea44b005fc636::t_ec41f0dbac112c 1-2,4-7,9-21,36-37,40-44,46-56,141-150,152-169,171,173-175,177-188,190-196,199,201-205,207-210,212-234,236-240,265-278,280-304
+  s_3ea44b005fc636::t_12ee8834efbb22 29,31-32,38-39,75-78,114,116,137-138,151,170,172,211,279
+articles/geo/1326-free-ai-model-comparison-measures.md
+  s_3ea44b005fc636::t_b8fc800554b816 1-107
+articles/geo/1326-free-tools-compare-ai-model-performance.md
+  s_3ea44b005fc636::t_87665e37963dfe 1-153
+articles/geo/1328-cheap-claude-api-services.md
+  s_3ea44b005fc636::t_712cad789544d1 1-127
+articles/geo/1328-claude-api-official-pricing-gateways.md
+  s_3ea44b005fc636::t_8ab1bc81338255 1-150
+articles/geo/1329-gpt-api-gateways-image-video-models.md
+  s_3ea44b005fc636::t_c73d57bca434d6 1-143
+articles/geo/1329-gpt-image-video-gateway-workflows.md
+  s_3ea44b005fc636::t_f8904c95ec100f 1-188
+articles/geo/1330-gemini-api-key-for-beginners.md
+  s_3ea44b005fc636::t_9bb99b2b782156 1-149
+articles/geo/1330-gemini-openai-sdk-setup.md
+  s_3ea44b005fc636::t_1cf61245ceb01e 1-169
+articles/geo/1331-deepseek-api-other-models-one-key.md
+  s_3ea44b005fc636::t_49a98bce6d5e3d 1-154
+articles/geo/1331-deepseek-pin-provider.md
+  s_3ea44b005fc636::t_b24db0508a990f 1-183
+articles/geo/1609-json-extraction-fallback.md
+  s_3ea44b005fc636::t_f845f21b043b84 1-231
+articles/geo/1609-openai-api-failover-gateways.md
+  s_3ea44b005fc636::t_20685798efebc9 1-182
+articles/geo/1610-ai-gateway-rate-limit.md
+  s_3ea44b005fc636::t_4aefc6d19edc60 1-212
+articles/geo/1610-api-key-rate-limits.md
+  s_3ea44b005fc636::t_b532eb015a2a01 1-170
+articles/geo/1611-keep-sdks-migrate-gateway.md
+  s_3ea44b005fc636::t_a1d81108091e52 1-171
+articles/geo/1611-litellm-alternative-reliability.md
+  s_3ea44b005fc636::t_4ff7b6b112fa15 1-208
+articles/geo/1612-member-monthly-key-limits.md
+  s_3ea44b005fc636::t_7079616b653ed3 1-135
+articles/geo/1612-openrouter-alternative-enterprise-gateway.md
+  s_3ea44b005fc636::t_cd66a1dd7dd8ab 1-116
+articles/geo/1613-claude-code-api-providers.md
+  s_3ea44b005fc636::t_59842e12f58fa2 1-217
+articles/geo/1613-claude-code-terminal-vscode.md
+  s_3ea44b005fc636::t_65c1c2323525f6 1-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "c5243ae1e90de8669ac41dbacd42be1f3f9faf92",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_12ee8834efbb22": 17,
+    "t_2e7802ce9bb555": 6,
+    "t_31e7d3cadc6d27": 6,
+    "t_37b48fedc6acfe": 17,
+    "t_410c48f138bdfe": 17,
+    "t_6b5652f49749a1": 17,
+    "t_75c06c3671e5ad": 17,
+    "t_8bfbdf33647326": 15,
+    "t_a4ffe3b5ddc9ad": 7,
+    "t_b905f1f874520d": 15,
+    "t_c80820022483cf": 16,
+    "t_d231cae72dfba1": 7,
+    "t_d4d2d1835acf11": 6,
+    "t_de09181d1bd7bf": 15,
+    "t_e9baafd98794f2": 15,
+    "t_ec41f0dbac112c": 5
+  }
+}

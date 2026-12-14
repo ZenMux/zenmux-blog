@@ -1,0 +1,58 @@
+README.md
+  s_3ea44b005fc636::t_4f0cfe7b585c4e 1,3,5,7,9-12,14,16
+.gitignore
+  s_3ea44b005fc636::t_f6af2f3df2cbec 1-2
+site/package.json
+  s_3ea44b005fc636::t_f6af2f3df2cbec 1-13
+site/build.mjs
+  s_3ea44b005fc636::t_bb7e4025a3731e 1-127
+site/test.mjs
+  s_3ea44b005fc636::t_fe189efcde06ca 1-373
+.github/workflows/publish.yml
+  s_3ea44b005fc636::t_f6af2f3df2cbec 1-117
+site/style.css
+  s_3ea44b005fc636::t_ef8371f542f0b7 1-86
+site/render.mjs
+  s_3ea44b005fc636::t_80c99fef0ff2d3 72-74
+  s_3ea44b005fc636::t_3e62f5bc6e5ce6 1-71,75-105
+site/source.mjs
+  s_3ea44b005fc636::t_f6af2f3df2cbec 1-110
+CONTRIBUTING.md
+  s_3ea44b005fc636::t_3e8771bcf6ca6e 1-109
+.github/pull_request_template.md
+  s_3ea44b005fc636::t_94077c205ffb3a 1,3,5,7-10
+articles/guides/README.md
+  s_3ea44b005fc636::t_feeae54031b803 1-5
+articles/insights/README.md
+  s_3ea44b005fc636::t_56153a69ae427b 1-5
+site/README.md
+  s_3ea44b005fc636::t_67d2740c371999 1,3,5,7,9-14,16,18,20,22-26,28,30,32
+site/package-lock.json
+  s_3ea44b005fc636::t_0f06cce906ded3 2,11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "1624ec4581b55df4ce53583a07356ce605ecbb78",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3e62f5bc6e5ce6": 30,
+    "t_3e8771bcf6ca6e": 30,
+    "t_4f0cfe7b585c4e": 30,
+    "t_80c99fef0ff2d3": 30,
+    "t_bb7e4025a3731e": 30,
+    "t_ef8371f542f0b7": 30,
+    "t_f6af2f3df2cbec": 30,
+    "t_fe189efcde06ca": 30
+  }
+}

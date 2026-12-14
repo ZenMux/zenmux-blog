@@ -1,0 +1,26 @@
+site/render.mjs
+  s_3ea44b005fc636::t_18f39d43f81c44 1-2,5-7,24,45
+site/test.mjs
+  s_3ea44b005fc636::t_18f39d43f81c44 3,54-55,62
+site/build.mjs
+  s_3ea44b005fc636::t_18f39d43f81c44 1,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "e8a5c7ba864d292f521ebb5003338e3e0d1e2301",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_18f39d43f81c44": 30
+  }
+}

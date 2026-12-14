@@ -1,14 +1,13 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { githubReader, InvalidArticle, localArticles, pullArticles, requireArticle } from './source.mjs'
 import { readArticle } from './article.mjs'
-import { renderList, renderArticle, renderRedirect } from './render.mjs'
+import { css, renderList, renderArticle, renderRedirect } from './render.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..')
-const css = readFileSync(join(here, 'style.css'))
 
 export async function build(entries, output) {
   if (existsSync(output)) throw new Error('Build into an empty destination')

@@ -14,7 +14,11 @@ concurrency:
 
 jobs:
   build:
-    if: github.event.repository.private && github.event.repository.default_branch == 'main' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event.repository.visibility == 'public' &&
+      github.event.repository.default_branch == 'main' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -53,23 +57,21 @@ jobs:
           path: preview/site/
           retention-days: 1
           if-no-files-found: error
-      - name: Check private Pages configuration
+      - name: Check public Pages configuration
         id: access
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          ENABLED: ${{ vars.ENABLE_PRIVATE_BLOG_PAGES }}
           ARCHIVE: ${{ steps.offline.outputs.artifact-url }}
         run: |
           printf '[下载离线预览包](%s) · 解压打开 index.html · 保留一天\n' "$ARCHIVE" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$ENABLED" == "true" ]] &&
-             gh api "repos/$GITHUB_REPOSITORY/pages" | jq -e '.public == false and .build_type == "workflow"' > /dev/null; then
+          if gh api "repos/$GITHUB_REPOSITORY/pages" | jq -e '.public == true and .build_type == "workflow"' > /dev/null; then
             echo "pages=true" >> "$GITHUB_OUTPUT"
           else
             echo "pages=false" >> "$GITHUB_OUTPUT"
-            echo '未启用或未确认私有 Pages。可下载离线包查看预览。' >> "$GITHUB_STEP_SUMMARY"
+            echo '无法确认 Pages 为公开站点且发布源为 GitHub Actions。本次仅生成离线包。' >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Prepare private site
+      - name: Prepare public site
         if: steps.access.outputs.pages == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -79,7 +81,7 @@ jobs:
 
   deploy:
     needs: build
-    if: needs.build.outputs.pages == 'true' && vars.ENABLE_PRIVATE_BLOG_PAGES == 'true'
+    if: needs.build.outputs.pages == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -94,9 +96,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY" | jq -e '.private == true and .default_branch == "main"' > /dev/null
-          gh api "repos/$GITHUB_REPOSITORY/pages" | jq -e '.public == false and .build_type == "workflow"' > /dev/null
-      - name: Deploy to private GitHub Pages
+          gh api "repos/$GITHUB_REPOSITORY" | jq -e '.visibility == "public" and .private == false and .default_branch == "main"' > /dev/null
+          gh api "repos/$GITHUB_REPOSITORY/pages" | jq -e '.public == true and .build_type == "workflow"' > /dev/null
+      - name: Deploy to public GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:

@@ -1,13 +1,15 @@
 # ZenMux 博客投稿指南
 
-SEO 和 GEO 共用 [ZenMux/zenmux-blog](https://github.com/ZenMux/zenmux-blog) 私有仓库。请在本仓库提交英文 Markdown，每篇文章建议提一个 Pull Request（PR），在合并前完成修改。合并只代表定稿，由 ZenMux 管理员另行审核并手动上线。
+SEO 和 GEO 共用 [ZenMux/zenmux-blog](https://github.com/ZenMux/zenmux-blog) 公开仓库。请提交英文 Markdown，每篇文章建议提一个 Pull Request（PR），在合并前完成修改。合并只代表定稿，由 ZenMux 管理员另行审核并手动发布到官网。
 
 | 投稿方 | 投稿目录 | 参考文章 |
 | --- | --- | --- |
 | SEO | [articles/seo/](articles/seo/README.md) | [How to Compare LLM API Costs Across Models](#seo) |
 | GEO | [articles/geo/](articles/geo/README.md) | [What Is Prompt Caching?](#geo) |
 
-[查看预览任务](https://github.com/ZenMux/zenmux-blog/actions/workflows/blog-preview.yml) · [查看待合并的 PR](https://github.com/ZenMux/zenmux-blog/pulls)
+[打开原稿预览站](https://zenmux.github.io/zenmux-blog/) · [查看预览任务](https://github.com/ZenMux/zenmux-blog/actions/workflows/blog-preview.yml) · [查看待合并的 PR](https://github.com/ZenMux/zenmux-blog/pulls)
+
+**投稿前请确认稿件和配图可以公开。** 分支、提交历史和 PR 讨论对所有人可见。同仓 PR 的未合并稿也会出现在公开预览站。请勿提交保密内容、个人信息或凭证。
 
 ## 第一次投稿
 
@@ -17,14 +19,12 @@ SEO 和 GEO 共用 [ZenMux/zenmux-blog](https://github.com/ZenMux/zenmux-blog) �
 4. 在本仓库的分支上向 `main` 提 PR，标题写成 `[SEO] Article title` 或 `[GEO] Article title`。打开预览并核对内容。修改时继续提交到原分支，讨论在 PR 中完成。请等待 ZenMux 成员合并，不要自行合并或直推主分支。
 5. 合并后无需上传、翻译或再次提交。若发现错误，请把原 PR 或文章链接和更正说明发给 ZenMux 联系人，不要直接覆盖、改名或删除已合并文章。
 
-两家可以看到仓库中的文件、分支与 PR 讨论。请勿把保密事项、合同、报价单、个人信息或凭证写入仓库。
-
 ## 在 GitHub 预览原稿
 
-1. 打开 [Actions → Blog preview](https://github.com/ZenMux/zenmux-blog/actions/workflows/blog-preview.yml)，查看最新一次成功运行的 **Summary**。点对应 PR 下的文章链接可在 GitHub 查看这次提交的 Markdown。若已启用私有 Pages，点「预览 PR #编号」查看博客排版。单篇直接打开正文，多篇先选文章。
+1. 打开[原稿预览站](https://zenmux.github.io/zenmux-blog/)，在「修改中」找到对应 PR。也可以打开 [Actions → Blog preview](https://github.com/ZenMux/zenmux-blog/actions/workflows/blog-preview.yml) 最近一次成功运行的 **Summary**，点「预览 PR #编号」查看博客排版。单篇直接打开正文，多篇先选文章。外部 fork 的 PR 不生成站点预览。
 2. 对照页首的提交号与 PR 最新版本。检查图片、链接、表格、问答和代码。在电脑上可切换「桌面 / 手机」，点击标题下方的「搜索标题与摘要」可以检查品牌后缀、描述和分享封面。页面沿用官网主要排版，署名、日期、译文和公开状态以 ZenMux 后台为准。
 3. 修改原分支后，等本次构建完成，刷新原来的 Pages 地址。GitHub 原稿链接固定到当次提交，查看新稿请使用最新运行摘要中的链接。若预览页提示「需要修改」，按提示检查对应文件。PR 关闭后，下一次成功部署会移除其 Pages 入口。已合并文章可在首页「已合并到 main」查看。
-4. 如果没有 Pages 链接，请从同一份 Summary 下载**离线预览包**，完整解压并打开根目录的 `index.html`。下载链接保留一天。请勿外发草稿链接或预览包。
+4. 如果没有 Pages 链接，请从同一份 Summary 下载**离线预览包**，完整解压并打开根目录的 `index.html`。下载链接保留一天。
 
 预览只读取 `articles/` 下的英文稿件，不调用翻译服务，不影响官网。没有稿件时，预览页会提示「暂无稿件」并列出投稿路径。具体设置见 [维护者配置](preview/README.md)。
 

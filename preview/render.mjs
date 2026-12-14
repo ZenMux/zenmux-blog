@@ -7,7 +7,7 @@ const icons = {
   desktop: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20h8m-4-3v3"/>',
   phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 19h2"/>',
   branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10m12 0v-7a5 5 0 0 0-5-5h-2m3-3-3 3 3 3"/>',
-  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>'
 }
 
@@ -37,7 +37,7 @@ function shell(title, root, content) {
 <header><div class="wrap bar">
 <a class="brand" href="${root}index.html">${logo}ZenMux</a>
 <span class="section-name">博客预览</span>
-<span class="scope">${icon('lock')} 内部预览</span>
+<span class="scope">${icon('globe')} 公开预览</span>
 </div></header>
 <main class="wrap">${content}</main>
 <footer class="wrap"><span>ZenMux · 博客原稿</span><a href="#top">回到顶部 ↑</a></footer>
@@ -71,7 +71,7 @@ export function renderList(entries, options = {}) {
   </section>` : ''
   const title = number ? `PR #${number}` : '原稿预览'
   let groups
-  let intro = '这里展示 GitHub 中的英文原稿。译文和上线状态请在管理后台查看。'
+  let intro = '这里展示 GitHub 中的英文原稿。正式文章和译文请以 ZenMux 官网为准。'
   if (entries.length === 0) {
     intro = '暂无稿件。请在对应目录直接添加 Markdown 文件，有原稿编号时保留数字前缀。'
     groups = `<section class="empty" aria-label="投稿路径">

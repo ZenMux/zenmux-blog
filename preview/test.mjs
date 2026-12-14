@@ -283,20 +283,37 @@ test('A PR with the Markdown file in its second page still appears', async () =>
   assert.equal(rows.length, 1)
 })
 
-test('Workflow reads main only, separates permissions, and gates Pages after the private archive', () => {
+test('Public preview labels and noindex apply to the main list, PRs, articles and errors', async t => {
+  const site = join(temp(t), 'site')
+  const rows = await build([draft('Draft'), { ...draft('# Error'), filename: '1611-test.md' }, ...submissions(t)], site)
+  const paths = ['index.html', 'pr/12/index.html', ...rows.map(row => row.path + 'index.html')]
+  for (const path of paths) {
+    const html = getText(join(site, path))
+    assert.match(html, /公开预览/)
+    assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/)
+    assert.doesNotMatch(html, /内部预览/)
+  }
+})
+
+test('Public Pages requires main, ignores forks, and separates build and deployment permissions', () => {
   const workflow = parse(getText(join(root, '.github/workflows/blog-preview.yml')))
   const { build, deploy } = workflow.jobs
   assert.ok(workflow.on.pull_request_target.types.includes('closed'))
+  assert.match(build.if, /github\.event\.repository\.visibility == 'public'/)
+  assert.match(build.if, /github\.event\.repository\.default_branch == 'main'/)
+  assert.match(build.if, /github\.ref == 'refs\/heads\/main'/)
+  assert.match(build.if, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/)
   assert.equal(build.steps[0].with.ref, 'refs/heads/main')
   assert.equal(build.steps[0].with['persist-credentials'], false)
   assert.ok(Object.values(build.permissions).every(value => value === 'read'))
   assert.equal(deploy.permissions.pages, 'write')
-  assert.match(deploy.if, /ENABLE_PRIVATE_BLOG_PAGES/)
-  assert.match(deploy.if, /needs.build.outputs.pages/)
+  assert.equal(deploy.if, "needs.build.outputs.pages == 'true'")
+  assert.doesNotMatch(JSON.stringify(workflow), /ENABLE_PRIVATE_BLOG_PAGES/)
   assert.ok(build.steps.findIndex(s => s.id === 'offline') < build.steps.findIndex(s => s.id === 'access'))
-  assert.match(build.steps.find(s => s.id === 'access').run, /\.public == false/)
-  assert.match(deploy.steps[0].run, /\.public == false/)
-  assert.match(deploy.steps[0].run, /\.private == true/)
+  for (const step of [build.steps.find(s => s.id === 'access'), deploy.steps[0]]) {
+    assert.match(step.run, /\.public == true and \.build_type == "workflow"/)
+  }
+  assert.match(deploy.steps[0].run, /\.visibility == "public" and \.private == false and \.default_branch == "main"/)
   assert.equal(deploy.steps[1].id, 'deployment')
   for (const step of [...build.steps, ...deploy.steps]) {
     if (step.uses) assert.match(step.uses, /^actions\/[a-z-]+@[a-f0-9]{40}$/)

@@ -93,7 +93,9 @@ async function run() {
     if (!GITHUB_OUTPUT || !GITHUB_STEP_SUMMARY) throw new Error('Run inside the trusted workflow')
     const get = githubReader(GITHUB_REPOSITORY, GITHUB_TOKEN)
     const repo = await get('')
-    if (repo.private !== true || repo.default_branch !== 'main') throw new Error('Use a private repository with main as the default branch')
+    if (repo.visibility !== 'public' || repo.private !== false || repo.default_branch !== 'main') {
+      throw new Error('Public previews require a public repository with main as the default branch')
+    }
     const mainSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     const pulls = await pullArticles(get, GITHUB_REPOSITORY)
     entries = [...pulls, ...localArticles(articles, mainSha)]

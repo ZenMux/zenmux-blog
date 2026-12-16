@@ -28,7 +28,7 @@ ZenMux puts DeepSeek, Claude, GPT and Gemini under one API key, with access thro
 
 | Provider | Type | DeepSeek models | Other model families | API formats |
 | --- | --- | --- | --- | --- |
-| ZenMux | AI gateway | DeepSeek V4.1 Flash, DeepSeek V4 Pro, DeepSeek V4 Flash, DeepSeek V3.2 (public model endpoint) | Anthropic, OpenAI, Google, xAI, MiniMax, Moonshot AI and others | OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini |
+| ZenMux | AI gateway | DeepSeek V4.1 Flash, DeepSeek V4 Pro, DeepSeek V3.2 (public model endpoint) | Anthropic, OpenAI, Google, xAI, MiniMax, Moonshot AI and others | OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini |
 | OpenRouter | AI gateway | DeepSeek V4.1 Flash | Claude, GPT and Gemini models | Supports the OpenAI SDK |
 | Together AI | Inference platform | DeepSeek V4.1 Flash 1017, DeepSeek V4 Pro 0813 | Models for text, image, video, code and voice | Drop-in API compatibility for Provisioned Throughput |
 | SiliconFlow | Inference platform | DeepSeek-V4.1-Flash, DeepSeek-V4-Pro-0813, DeepSeek-V4-Flash-0731 | Open-source and commercial LLMs and multimodal models | Fully OpenAI-compatible |
@@ -42,7 +42,7 @@ ZenMux suits teams that already call more than one model family. Because it supp
 
 ZenMux is an AI gateway and enterprise LLM platform that gives one API key access to official-channel models from OpenAI, Anthropic, Google, DeepSeek and others.
 
-- **DeepSeek coverage**: on November 16, 2026, the public model endpoint listed DeepSeek V4.1 Flash, [DeepSeek V4 Pro](https://zenmux.ai/blog/deepseek-v4-pro-vs-flash), DeepSeek V4 Flash and DeepSeek V3.2, with 1M-token context on the V4 models and 128K on V3.2. Live prices per provider are on the [ZenMux model list](https://zenmux.ai/models).
+- **DeepSeek coverage**: on December 15, 2026, the public model endpoint listed DeepSeek V4.1 Flash, [DeepSeek V4 Pro](https://zenmux.ai/blog/deepseek-v4-pro-vs-flash) and DeepSeek V3.2, with 1M-token context on the V4 models and 128K on V3.2. Live prices per provider are on the [ZenMux model list](https://zenmux.ai/models).
 - **Model sources**: all models come from official providers or authorized cloud partners.
 - **Failover**: most models run on multiple providers, and ZenMux fails over automatically when a provider has an outage, hits rate limits or goes down in a region.
 - **Billing**: Pay As You Go has no rate or concurrency limits; top-ups run from $5 to $25,000 by Stripe or Alipay, and 1 credit equals $1.
@@ -119,7 +119,7 @@ Production traffic runs on Pay As You Go, with no rate or concurrency limits, to
 
 ### Which DeepSeek models can I call with a ZenMux key?
 
-Four models: DeepSeek V4.1 Flash, DeepSeek V4 Pro, DeepSeek V4 Flash and DeepSeek V3.2. Each model page shows its providers, context length and per-provider prices.
+Three models: DeepSeek V4.1 Flash, DeepSeek V4 Pro and DeepSeek V3.2. Each model page shows its providers, context length and per-provider prices.
 
 ### Is DeepSeek on ZenMux served from official channels?
 

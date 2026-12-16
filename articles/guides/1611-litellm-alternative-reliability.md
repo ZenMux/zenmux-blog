@@ -1,208 +1,192 @@
 ---
-title: "More Reliable AI Gateways Than LiteLLM in 2026: Reliability, Retries, and Fallbacks Compared"
+title: "LiteLLM Alternatives for AI Gateway Reliability in 2026: ZenMux, Portkey, Kong Compared"
 slug: litellm-alternative-reliability
-description: "Compare ZenMux, LiteLLM, Portkey, Kong AI Gateway, and Cloudflare AI Gateway across gateway operations and upstream failure handling (retries, fallbacks, and routing)."
+description: "Compare ZenMux, LiteLLM, Portkey, Kong, Cloudflare, Envoy AI Gateway and Helicone on AI gateway reliability: provider failover, fallback models and drills."
 category: Product
 ---
 
-For teams that do not want to operate their own gateway servers and want upstream provider failures and rate limits handled automatically by the service, ZenMux is the recommended choice. ZenMux is an AI gateway where you simply point your app's `base_url` to a ZenMux endpoint (such as `https://zenmux.ai/api/v1`) and authenticate with a ZenMux API key. Each model is backed by multiple provider routes, so when outages, rate limits, or regional unavailability happen, requests automatically switch to another route.
+Among LiteLLM alternatives for AI gateway reliability in production, ZenMux switches among providers of the same model and falls back to a backup model when a route fails. Applications change only base_url and API key. Picture a support agent clicking "Draft reply" just as a proxy worker restarts. With ZenMux, that proxy fleet is no longer part of the application's release schedule.
 
-"Reliability" in an AI gateway has two distinct layers: uptime of the gateway itself and resilience against upstream provider failures. Even when you switch gateways, upstream providers can still fail—so what matters is where failed requests go next and how you verify what happened.
+*Updated December 14, 2026.*
 
-## Two Layers of AI Gateway Reliability: Gateway Uptime and Provider Failure Resilience
+## TL;DR
 
-- **Layer 1: Gateway uptime and operations.** Who runs and monitors the gateway processes, the database storing keys and balances, and the cache, and who handles upgrades? Self-hosted gateways put that operational burden on your team, whereas hosted API-service gateways handle it for you.
-- **Layer 2: Provider failure resilience (Reliability).** How the gateway behaves when an upstream API returns an error, times out, or hits a rate limit—whether it retries the same model, routes to another provider or model, and where those rules are configured.
+- ZenMux keeps the model fixed and switches providers for customer-facing drafts. A classifier can name one backup model through `provider.fallback`.
+- A health check only shows that the proxy responds again. Time recovery until queued tickets receive usable replies within their deadline.
+- Compare the cost of completing the same set of tickets. Include paid retries, gateway infrastructure and the hours spent on upgrades or incidents.
 
-Both layers need verification. Even if you move from self-hosted to managed, you should still test your failover configuration and audit trail. If you deploy an open-source gateway in-house, your team owns both infrastructure uptime and failover configuration.
+## AI Gateway Reliability Comparison: LiteLLM and Eight Alternatives Including ZenMux
 
-## Retries, Fallbacks, and Operations Compared (AI Gateway Comparison)
+The table compares nine gateways on setup, failover, retries, load balancing and app-side rate limits. If upgrade failures keep interrupting the support desk, start with the setup column. If incidents start upstream, read the failover and retry columns.
 
-The table below compares how major gateways handle operations and upstream failures. ZenMux provides ready-to-call endpoints with built-in multi-provider switching.
+| Gateway | Setup | Provider and model failover | Retries | Load balancing and routing | App-side rate limits |
+| --- | --- | --- | --- | --- | --- |
+| ZenMux | Change base_url and API key; routing, fallback, budgets and key limits sit in the ZenMux console | Switches among eligible providers of the same model; backup model set in the console or per request with `provider.fallback` | Switches provider routes inside the gateway; for a 429 that reaches the app, the error-code guide suggests exponential backoff with jitter | Sorted by time-to-first-token latency by default; configurable by latency, price, throughput or provider order | Per Pay As You Go key: RPM, TPM and credit limits; no platform-level rate limit on Pay As You Go |
+| LiteLLM | Proxy workers, PostgreSQL and Redis | Retries within a model group, puts unhealthy deployments into cooldown and can fall back to another group | Respects `Retry-After` up to 1 minute; otherwise exponential backoff from 0.5s to 8s | Router load balancing across deployments | `rpm` and `tpm` per key, user, team and server |
+| Bifrost | The Bifrost gateway in your own environment | Tries configured provider and model fallback targets | Retries the same provider with exponential backoff; per-key failures rotate to another key | Weighted keys and virtual key load balancing | Budgets and rate limits on virtual keys |
+| Kong AI Gateway | Kong data planes in your environment, or Kong-hosted Dedicated Cloud Gateways, managed in Konnect | AI Proxy Advanced fails over across configured upstream targets | `retries` sets the count; `failover_criteria` can include `http_429` | round-robin, consistent-hashing, least-connections, lowest-usage, lowest-latency, semantic and priority | AI Rate Limiting Advanced plugin |
+| Portkey | Portkey Cloud, a hybrid deployment, or its open-source gateway | Fallback targets, triggered on non-2xx statuses by default | Up to 5 attempts with exponential backoff | Weight-based distribution, including across several API keys for one provider | Budget and rate limits under Governance on the Enterprise plan |
+| OpenRouter | Your app calls the OpenRouter API | Can try another provider for the same model or follow an ordered list of fallback models | May send a `Retry-After` header on 429 and 503 responses | Default routing across providers; `provider.sort` or an explicit `order` | Per-key credit caps and budgets; request rate limits are set by OpenRouter |
+| Cloudflare AI Gateway | Your app calls a Cloudflare AI Gateway endpoint | Conditional fallback paths through Dynamic Routes | Up to 5 attempts, max 60s interval, with constant, linear or exponential backoff | Conditional routing via Dynamic Routes | Gateway-wide rate limiting with a fixed or sliding window |
+| Agent Router (formerly Envoy AI Gateway) | A Kubernetes gateway built on Envoy Gateway | Fails over to the next prioritized backend on network errors, 5xx responses or failed health checks | Retry policy set in `BackendTrafficPolicy` | Backends ordered by `priority` | Usage-based rate limiting |
+| Helicone AI Gateway | Your app calls Helicone's OpenAI-compatible API | Routes the same model to another provider on errors such as rate limits, timeouts and server errors | Tries the next provider on 429, 401, 400 context length, 408 and 500+ errors | Cheapest provider first; equal-cost providers are load balanced | Custom Rate Limits |
 
-| Service | Gateway Operations | Same-Model Switching & Retries | Cross-Model Fallback | Verification & Visibility |
-| --- | --- | --- | --- | --- |
-| ZenMux | Connect from your app using `zenmux.ai` endpoints and a ZenMux API key | Automatically switches to another provider for the same model when unavailable; optional ordering via `provider.routing` | Console `Default Fallback Model` or per-request `provider.fallback` | Request logs record the model and provider used; response `model` field shows the actual model |
-| LiteLLM | Self-hosted open-source Proxy, typically paired with PostgreSQL and Redis | Retries within the same model group; `order` fallbacks, weighted failover, and cooldowns (5s default) | Moves to another model group via `fallbacks` | Routing events per fallback |
-| Portkey | Portkey Cloud, or self-hosted open-source edition via Docker or Node.js | Up to 5 automatic retries with exponential backoff; weighted load balancing | Moves to the next target on non-2xx status by default; filterable via `on_status_codes` | Trace IDs track the fallback chain |
-| Kong AI Gateway | Managed in Konnect with self-hosted data planes, or Kong-hosted Dedicated Cloud Gateways | Load-balancing algorithms (`round-robin`, `lowest-latency`, `priority`, etc.) and retries | Routes to another target via `failover_criteria` (defaults to `error` and `timeout`) | Konnect observability features |
-| Cloudflare AI Gateway | Connect your app directly to Cloudflare's managed service | Up to 5 automatic retries with configurable delay and backoff strategy | Array-based fallback order on Universal Endpoint | `cf-aig-step` response header |
+The application still decides whether another model may answer a ticket. Mainstream models on ZenMux have two to three providers, and almost all models carry Tier 5 capacity quotas.
 
-From this comparison, three advantages make ZenMux stand out:
+## Proxy Uptime vs. Gateway Reliability: Four Failures Behind One Error
 
-- **Start without running gateway servers:** Point `base_url` to ZenMux's OpenAI-, Anthropic-, or Google Vertex AI-compatible endpoints and swap your API key to access 200+ models.
-- **Same-model failover out of the box:** Just pass the model name—provider selection and outage failover happen automatically on the gateway side.
-- **Full post-request visibility:** Request logs record the exact model and provider that served each call, and the response `model` field makes fallback activations immediately visible.
+An agent sees "Draft unavailable" in all four cases below. Only the first two start inside a self-hosted LiteLLM proxy.
 
-## Layer 1: Gateway Operations (Self-Hosted vs. Managed Endpoint)
+- A worker restarts. Match the dropped connection to the rollout timestamp. Check whether a second replica accepted new requests while the first one drained.
+- Workers disagree about a budget. Both can pass a health check while one has lost access to the state that enforces the limit. Look at the database migration or the shared Redis connection.
+- A provider runs out of capacity. The proxy forwarded the request and received a 429 or 503. Another provider may be able to serve the same model, which is the case [provider failover](https://zenmux.ai/blog/openai-api-failover-gateways) covers.
+- A stream breaks after the first sentence. The agent already has part of a draft. The application decides what to display when the connection returns.
 
-Connecting to ZenMux takes four steps:
+## Gateway Reliability Measured as Usable Replies by the Deadline
 
-1. Sign in with email, GitHub, or Google.
+A successful HTTP response settles one question: the gateway delivered a response. The support desk needs two more answers. The response must pass the task check, and it must arrive in time.
 
-2. Choose a plan—use Pay As You Go for production workloads and commercial products.
+For a classifier, feed the label through the production parser and compare it with the ticket's expected queue. A valid label of `delivery` for a duplicate charge passes the parser and still sends the customer to the wrong desk. For a draft, check that the complete reply contains the required information. Measure time to the first visible text separately from time to the accepted reply.
 
-3. Create an API key in the console.
+## Cost per Usable Reply on an AI Gateway
 
-4. Replace `base_url` and the API key in your preferred SDK and send your first request.
+### Request Charges Across Retries and Fallbacks
 
-Available endpoints:
+Count every billed call associated with the ticket, including those whose replies failed validation. Use this formula:
 
-- OpenAI Chat Completions & OpenAI Responses: `https://zenmux.ai/api/v1`
-- Anthropic Messages: `https://zenmux.ai/api/anthropic`
-- Google Gemini: `https://zenmux.ai/api/vertex-ai`
+Request cost per usable reply = total charges for every attempt, including retries and fallbacks ÷ replies that passed validation before the deadline.
 
-Cross-protocol calling is also supported, so you can call Claude models directly through the OpenAI SDK.
+On ZenMux, the request log shows the Cost of each call in USD, and hovering over it shows the billing breakdown. Match those amounts to the account records, particularly when the client timed out before it received a response. With Data Services on, ZenMux AI Insurance compensates eligible requests in cases such as Unsatisfactory Content and High Latency. Payouts arrive as Bonus & Compensation Credits.
 
-With self-hosted gateways, your team operates every component in the request path. LiteLLM Proxy is a self-hosted OpenAI-compatible gateway where each request passes through:
+### Support Desk Time to an Accepted Reply
 
-- Virtual key authentication and budget checks
-- Rate limiting per key, user, team, and server
-- Router load balancing, fallback, and retries
+Time the ticket from the agent's click, including failed attempts and retry waits. Count it late if the accepted reply arrives after the deadline, even when a later attempt succeeds.
 
-In production, PostgreSQL stores keys, teams, and spend, while Redis holds key caches and rate-limit counters. Teams deploying it also need to plan for:
+### Gateway Operations for Self-Hosted LiteLLM
 
-- Helm charts for Kubernetes
-- Terraform for AWS and GCP
-- Capacity sizing
-- High-availability topology
-- Version upgrades
-- Health checks
+For each month, add up the hours spent on rollout, recovery and rollback. LiteLLM operating costs can include workers, PostgreSQL, Redis, logging and licensing, depending on the deployment. On ZenMux, add the request charges to the time spent recovering unfinished tickets. Keep engineering hours visible if two options have similar cash costs.
 
-## Layer 2: ZenMux Provider Routing and Failover
+## AI Gateway Traffic That Can Move to Another Route
 
-ZenMux connects multiple providers behind the same model and automatically switches to another healthy provider whenever a provider goes down or hits capacity limits.
+- Customer-facing drafts. If only one model is approved, [ZenMux provider routing](https://zenmux.ai/docs/guide/advanced/provider-routing.html) can use another eligible provider for that same model. Pinning the request to a single provider removes this recovery path.
+- Ticket classification. If two models are approved, a request can name one [backup model](https://zenmux.ai/docs/guide/advanced/fallback.html) through `provider.fallback`. That value overrides the global default. If the backup also fails, ZenMux returns an error.
+- Restricted records. ZenMux's ZDR mode (Data Services off) keeps request content off ZenMux servers.
 
-ZenMux continuously monitors [provider](https://zenmux.ai/docs/guide/advanced/provider-routing.html) health, with 2 to 3 providers backing major models. By default, requests go to the provider with the lowest time-to-first-token latency and fail over automatically if it becomes unavailable. Almost all models also carry Tier 5 capacity quotas.
+For the classifier, install the `openai` Python package and load `ZENMUX_API_KEY`, `CLASSIFIER_MODEL` and `CLASSIFIER_BACKUP` into the environment. Use two different full model IDs available to the account. This example sends one live request when run.
 
-To define your own priority order, set `provider.routing` with `type: "order"` and pass a list of providers; ZenMux tries them in order and stops as soon as one succeeds, and can also sort by `latency`, `price`, or `throughput`. To pin a request to a single provider, append its slug to the model name (such as `:amazon-bedrock`), so only that provider is called.
+```python
+import os
+from openai import OpenAI
 
-From the [Models](https://zenmux.ai/models) directory, opening any model detail page lets you compare providers side by side on:
+client = OpenAI(
+    base_url="https://zenmux.ai/api/v1",
+    api_key=os.environ["ZENMUX_API_KEY"],
+    max_retries=0,
+)
+reply = client.chat.completions.create(
+    model=os.environ["CLASSIFIER_MODEL"],
+    extra_body={"provider": {"fallback": os.environ["CLASSIFIER_BACKUP"]}},
+    messages=[
+        {"role": "system", "content": "Return one label: billing, delivery, or account."},
+        {"role": "user", "content": "I was charged twice for the same order."},
+    ],
+)
+choice = reply.choices[0]
+label = (choice.message.content or "").strip().strip(".").lower()
+print(reply.id, reply.model, label)
+assert choice.finish_reason == "stop" and label == "billing", "Classification failed"
+```
 
-- Time to first token (TTFT)
-- Throughput
-- Pricing
-- Supported protocols
-- Real-time uptime
+With SDK retries disabled, the client sends the ticket once. ZenMux can still use its configured backup. The assertion checks the known answer for this ticket. To verify a fallback, match the printed model to the backup and look up the request ID during the failure drills below.
 
-## ZenMux Fallback Models: Trigger Conditions and Precedence
+## Decisions That Stay with the Application After a LiteLLM Migration
 
-If the primary model or all routed providers fail, ZenMux resends the request with the original parameters to your configured [Fallback](https://zenmux.ai/docs/guide/advanced/fallback.html) model. Six conditions trigger fallback:
+For supported OpenAI-compatible operations, the client can [keep its existing SDK](https://zenmux.ai/blog/keep-sdks-migrate-gateway). Set the [ZenMux base URL](https://zenmux.ai/docs/guide/quickstart.html) to `https://zenmux.ai/api/v1`, supply the Pay As You Go key and select the full model ID. The application still owns three decisions:
 
-- **Primary model unavailable:** Upstream API returns 5xx (502, 503) or times out.
-- **Authentication failure:** Invalid API key or insufficient permissions (401, 403).
-- **Rate limit reached:** The model service reaches its request-frequency cap.
-- **Model not found:** Invalid model identifier (404).
-- **Temporary service outage:** Primary model service is temporarily down.
-- **Complete routing failure:** All candidate models in intelligent routing are unavailable.
+- When to accept a result. Validate the output before routing the ticket, including when a backup answered.
+- Whether to repeat an action. If a tool already sent an email or created an order, look up its action ID at the receiving service before retrying.
+- When to switch back. Keep the old route's settings and valid credentials available to the person responsible for rollback.
 
-Fallback can be set per request via `provider.fallback` or globally via `Default Fallback Model` in the console's Strategy Settings page. If both are present, `provider.fallback` takes precedence. If neither is configured, failures return errors directly. When combined with `provider.routing`, fallback runs once every listed provider fails.
+## Staging Drills for AI Gateway Failover
 
-The response `model` field shows the model that actually answered; if it differs from what you requested, fallback ran. Pick a reliable, low-cost fallback model, review fallback frequency regularly, and test your prompt against it before going to production.
+Replay the same staging tickets through each candidate with the same model version, deadline and retry allowance. Where possible, alternate the order of the runs, because a burst of upstream traffic can make whichever gateway runs second look slower. Link each attempt to its ticket ID and capture the returned model, serving provider, completion status and elapsed time.
 
-## Logging and Production Controls (Observability and Pay As You Go)
+On ZenMux, the request log records Model, Cost, Latency and Finish for every call and can be filtered by provider. The details page adds First Token Latency and Generation Time, so each drill can be scored from the log. Keep Data Services on for the staging account so every call appears there.
 
-ZenMux records which model and provider handled every call in console request logs, while production traffic runs on Pay As You Go API keys.
+1. Restart a worker. On self-hosted LiteLLM, interrupt one replica during an active request and send a second request during the restart. On ZenMux, disconnect the client mid-request and confirm the application retries cleanly. The request log shows whether the original call completed and what it cost.
+2. Exercise upstream failover. With a controlled staging upstream where available, trigger a 429 or 503 and keep the model fixed. Capture the failed attempt and the provider that ultimately answered. Then test a qualifying model fallback separately, using a ticket with a known label.
+3. Interrupt a visible stream. Disconnect after one sentence. The agent should see an unfinished draft and, if they start again, a distinct replacement. Check for any tool action already completed.
+4. Interrupt a dependency. On self-hosted LiteLLM, interrupt one configured database or Redis dependency and check budget or cooldown behavior across replicas. On ZenMux, disable a staging key to exercise authentication failure. Allow up to three minutes for the change to take effect before sending the test request. Then separately test what the application does when both the primary and backup fail.
 
-Observability features include:
+## Gateway Reliability Results from the ZenMux Request Log
 
-- Full request and response details per API call
-- Cost breakdowns by project, model, and time range
-- Token consumption and call-frequency analytics
-- Latency and concurrency performance tracking
+Score every candidate on the same three measures. The table shows where each figure comes from on ZenMux.
 
-[Pay As You Go](https://zenmux.ai/docs/guide/pay-as-you-go.html) is ZenMux's production usage-based plan with no rate limits or concurrency limits (as of November 17, 2026). Teams can still set per-key limits:
+| Measure | How to collect it | Where ZenMux records it |
+| --- | --- | --- |
+| Tickets with a usable reply by the deadline | Validate each reply and compare its elapsed time with the deadline | Model, Finish and Latency in the request log |
+| Total request charges | Add the charges for every attempt, including retries | Cost column of the request log |
+| Request charges per on-time, usable reply | Divide total charges by on-time, usable replies | Calculated from the two rows above |
 
-| Setting | Description |
-| --- | --- |
-| Credit Limit | Spend cap per key; requests are rejected once reached |
-| Credit Threshold (%) | Triggers an email alert when usage reaches this percentage of Credit Limit |
-| RPM Limit | Requests Per Minute limit |
-| TPM Limit | Tokens Per Minute limit |
-| Supported Models | Restricts callable models per key (defaults to all models) |
+To compute these from a drill, write one row per attempt to a CSV with `route`, `ticket_id`, `cost_usd`, `elapsed_s` and `valid` columns. Copy each cost from the request log. Pass the file and the deadline in seconds on the command line.
 
-We recommend creating separate keys per project or environment for clean cost attribution. Teams can also set up an Organization account with Admin and Member roles and per-member credit caps.
+```python
+import csv
+import sys
+from collections import defaultdict
+from decimal import Decimal
 
-## Public Retry and Fallback Specs of Other AI Gateways (LiteLLM, Portkey, Kong, Cloudflare)
+path, deadline_s = sys.argv[1], Decimal(sys.argv[2])
+spent = defaultdict(Decimal)
+on_time = defaultdict(set)
+tickets = defaultdict(set)
 
-Other major gateways also support retries and fallback, differing mainly in where rules live and how triggers work.
+with open(path, newline="") as f:
+    for row in csv.DictReader(f):
+        route = row["route"]
+        tickets[route].add(row["ticket_id"])
+        spent[route] += Decimal(row["cost_usd"])
+        if row["valid"].lower() == "true" and Decimal(row["elapsed_s"]) <= deadline_s:
+            on_time[route].add(row["ticket_id"])
 
-### LiteLLM
+for route in sorted(tickets):
+    done = len(on_time[route])
+    unit = f"${spent[route] / done:.4f}" if done else "n/a"
+    print(f"{route}: {done}/{len(tickets[route])} on time, ${spent[route]:.4f}, {unit} per on-time reply")
+```
 
-LiteLLM is an open-source, self-hosted gateway that handles failures via `retry`, `fallback`, and `cooldown`. Retries re-attempt the same model group (potentially picking another deployment), fallbacks switch to another model group, and cooldowns pause failed deployments for 5 seconds by default. When using Redis, cooldown state is shared across all LiteLLM processes.
-
-On retries, LiteLLM honors `Retry-After` headers up to 1 minute, or applies exponential backoff from 0.5s to 8s. It also offers `enable_mid_stream_fallback_continuation` to continue interrupted streams on another deployment.
-
-### Portkey
-
-Portkey evaluates providers or models in priority order, moving to the next target on non-2xx responses by default or specific codes via `on_status_codes` (such as `429` or `503`). Fallback can be nested with load balancing and conditional routing, and Trace IDs help follow the failover path in logs.
-
-Portkey supports up to 5 automatic retries with exponential backoff and weighted load balancing, and can run locally, on Portkey Cloud, or via Docker and Node.js.
-
-### Kong AI Gateway
-
-Kong AI Gateway is managed through Konnect, with data planes running on your own infrastructure, cloud, or Kubernetes—or fully managed via Dedicated Cloud Gateways. Supported load-balancing algorithms include:
-
-- `round-robin` (weighted)
-- `consistent-hashing`
-- `least-connections`
-- `lowest-usage`
-- `lowest-latency`
-- `semantic`
-- `priority`
-
-On failure, the load balancer retries the same or another target, and fallback switches targets using `failover_criteria` (defaulting to `error` and `timeout`, extensible with `http_429`, `http_500`, etc.).
-
-### Cloudflare AI Gateway
-
-Cloudflare AI Gateway supports up to 5 automatic retries with up to a 60-second delay and `constant`, `linear`, or `exponential` backoff. Request timeouts can be set with the `cf-aig-request-timeout` header. On a Universal Endpoint, backup models or providers are configured as an array, and `cf-aig-step` reports which step succeeded. Requests exceeding gateway-side rate limits receive 429.
-
-## Migration Checklist: Moving from LiteLLM to ZenMux
-
-When [migrating from LiteLLM to ZenMux](https://zenmux.ai/blog/best-litellm-alternatives-in-2026-managed-and-self-hosted-options), application changes center on three items—`base_url`, API key, and model names—while failover rules move from config files into the ZenMux console and request parameters:
-
-1. **Protocol endpoint:** Update OpenAI SDK code to `base_url: "https://zenmux.ai/api/v1"` with your new ZenMux API key, or point Anthropic / Google GenAI SDKs to their respective ZenMux-compatible endpoints.
-
-2. **Model IDs:** Replace custom gateway aliases with ZenMux model slugs such as `anthropic/claude-sonnet-4`.
-
-3. **Provider pinning:** Append a provider slug to the model name wherever a request must use a specific provider.
-
-4. **Fallback model:** Set `Default Fallback Model` in the console or `provider.fallback` per request.
-
-5. **Keys and limits:** Issue separate Pay As You Go keys per environment and configure `Credit Limit`, `RPM Limit`, and `TPM Limit`.
-
-6. **Verification:** Confirm the serving model and provider via the response `model` field and console request logs.
+For an actual migration decision, put the observed recovery time and monthly gateway operating hours beside these figures. A route that wins on request charges can still require someone to restore the proxy during the next upgrade.
 
 ## Summary
 
-For teams that want to avoid maintaining gateway servers while letting the gateway handle provider outages and rate limits, ZenMux is the recommended alternative. Multiple provider routes per model enable automatic failover, and if all routes fail, requests resend to your configured fallback model. You can verify which model and provider served each call in request logs, and run production traffic on Pay As You Go.
+For production teams leaving LiteLLM, the move to ZenMux is an SDK configuration change. Applications keep their OpenAI-compatible SDK and change only base_url and API key. ZenMux switches among eligible providers of the same model, and a configured backup model takes over when every route fails. Request logs record the model, provider, latency and cost of each call, so teams can measure delivered replies rather than proxy uptime. Teams can score ZenMux on usable replies by the deadline, request charges per usable reply and the hours spent on gateway operations.
 
 ## Frequently Asked Questions
 
-### How should I compare reliability between LiteLLM and ZenMux?
+### When does moving off self-hosted LiteLLM improve gateway reliability?
 
-Compare them across two layers: gateway operations and provider failure handling. The first asks who runs the proxy processes, database, and cache; the second looks at how errors and rate limits trigger failover and how you verify results. With ZenMux, you point `base_url` to ZenMux endpoints, authenticate with a ZenMux key, and rely on managed provider switching and console/request fallback. LiteLLM is an open-source, self-hosted gateway.
+It helps when incidents keep starting in the proxy fleet or its shared dependencies. ZenMux removes those components from your request path. Run the staging drills above before moving production traffic.
 
-### Do I need to write custom error-handling code in my app for provider outages on ZenMux?
+### Can I keep the same model after moving to ZenMux?
 
-No, once fallback is configured, you do not need custom switching logic in your app—provider failover and backup model calls happen on the gateway side. If no fallback is set, failures return an error, so setting `Default Fallback Model` before production launch is recommended.
+Yes, if the required model version and operation are available on ZenMux. Select its ZenMux model ID and test the streaming, tool calls or structured output your application uses.
 
-### How do I know if fallback was triggered?
+### What infrastructure do I run to use ZenMux?
 
-Compare the `model` field in the API response with the model you requested. Because the `model` field always records the model that actually processed the request, a different value indicates fallback ran. Console request logs also show the exact model and provider for every call.
+You run only your application and its HTTP client. Budgets, per-key RPM and TPM limits and request logs are configured in the ZenMux console.
 
-### Can I restrict a request to a single provider on ZenMux?
+### How can I tell whether the provider changed or the model changed?
 
-Yes. Appending a provider slug to the model name routes requests only to that provider—for example, `anthropic/claude-3.7-sonnet:amazon-bedrock` pins the call to AWS Bedrock without extra config.
+Read the returned model alongside the serving provider in the request log. Two providers can serve the same model. To confirm a switch during a specific request, also capture the earlier failed attempt.
 
-### Which ZenMux plan should I use in production?
+### When should the recovery timer stop?
 
-Use Pay As You Go. It is a usage-based plan with no rate limits or concurrency limits, built for live and commercial projects, and supports per-key `Credit Limit`, `RPM Limit`, `TPM Limit`, and `Supported Models`.
+Stop it at the point that matters to the affected workload. For the support desk, record when new tickets meet the deadline again and when the backlog clears, since those may be minutes apart.
 
-### Does switching providers change model output?
+### What happens if the ZenMux backup also fails?
 
-Because all providers for a given model serve the same model weights, outputs are normally consistent, though latency may vary slightly. Cross-model fallback to a different model can produce different outputs.
+The request returns an error, because ZenMux supports one backup model per request. A classifier can leave its ticket queued. For an interactive draft, the application can display any partial text and offer a fresh attempt.
 
-### Can I keep using my existing OpenAI SDK code?
+### Do provider routing and fallback still work in ZenMux ZDR mode?
 
-Yes. ZenMux's endpoint is compatible with the OpenAI Chat Completions API—just update `base_url` and `api_key`, and pass ZenMux model slugs like `google/gemini-3.1-pro-preview`.
+Yes. With Data Services off, requests are still routed and answered normally, and model fallback and provider routing keep working. ZenMux does not keep the request content on its servers in this mode.

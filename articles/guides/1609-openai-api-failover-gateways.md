@@ -1,182 +1,177 @@
 ---
-title: "OpenAI API Failover Gateways Compared 2026: Retries, Fallbacks and Provider Routing"
+title: "Automatic OpenAI API Failover in 2026: ZenMux, LiteLLM, Portkey and OpenRouter Compared"
 slug: openai-api-failover-gateways
-description: "Automatic OpenAI API failover across six gateways, compared by provider switching, fallback models, trigger conditions and request visibility."
+description: "Compare AI gateways for automatic OpenAI API failover, including ZenMux, LiteLLM, Portkey and OpenRouter, and set up ZenMux fallback routing."
 category: Technology
 ---
 
-When an OpenAI API call fails, hits a rate limit or times out, automatic failover sends the request to another provider or model. ZenMux is recommended for teams that do not want to maintain their own gateway. Most of its models have multiple providers, and it switches providers automatically on failures, rate limits or regional outages.
+ZenMux gives OpenAI SDK apps automatic OpenAI API failover in two layers: another provider for the same model first, then a backup model you approve. The app changes only its `base_url` and API key. Provider switching and the backup model run on the ZenMux side.
 
-A fallback model can be set for one request or for the whole account. Provider switching and model fallback use the OpenAI-compatible endpoint `https://zenmux.ai/api/v1`, so existing OpenAI SDK code only needs a different base URL and key. The comparison below covers six gateways: deployment, provider switching, fallback settings, trigger conditions and how to check which model answered.
+*Updated December 14, 2026. The staging cases are proposed tests.*
 
-## Three Ways to Handle OpenAI API Failures
+## TL;DR
 
-When a call fails, a [gateway](https://zenmux.ai/blog/why-you-need-an-ai-api-gateway) usually has three options: retry, switch providers or switch models. ZenMux handles provider and model switching inside the gateway, so applications do not need to implement those two parts themselves.
+- A backup model set on the request overrides the global default in the console, and the response's `model` field shows which model answered.
+- An upstream 429 or 503 can leave another provider available for the same model. A limit you set on your ZenMux key applies across those routes.
+- `max_retries=0` turns off the OpenAI Python SDK's retries. ZenMux still routes the call and tries the configured backup.
+- After a timeout, check the ticket and the request log before issuing another call. The first attempt may already have produced output or incurred a charge.
 
-1. **Retry the same model.** Send the request again, sometimes to another deployment of that model. This helps with temporary failures.
+## AI Gateways for Automatic OpenAI API Failover Compared
 
-2. **Switch providers while keeping the same model.** For example, move from the model’s official API to a cloud partner serving the same model. The model and its output stay the same; only the provider changes.
+The six gateways below all accept OpenAI-style requests and can send a failed call somewhere else. They differ in what triggers failover and where you define the next destination.
 
-3. **Switch to a fallback model.** If the primary model cannot respond, send the request to another model, which may be from another vendor. Output styles can differ, so choose the fallback model in advance.
+| Gateway | What triggers failover | Where the next destination is defined |
+| --- | --- | --- |
+| ZenMux | 5xx and timeouts; rate limits; upstream 401/403 and 404; failed provider routing | `provider.routing` order list; per-request `provider.fallback`; console Default Fallback Model |
+| LiteLLM | Failed calls to a deployment; an unhealthy deployment goes into cooldown | Model groups and `fallbacks` in the LiteLLM proxy config |
+| Portkey | Any non-2xx status by default, or the codes listed in `on_status_codes` | Fallback targets and retries in a Portkey gateway config |
+| OpenRouter | Provider errors for the same model; for the `models` array, any error, including rate limits and downtime | Provider routing in the request, plus a `models` array of IDs in priority order |
+| Helicone | 429, 401, 400 context length, 408 timeout and 500+ errors | A comma-separated provider chain in the `model` string |
+| Cloudflare AI Gateway | A rate or budget limit in a Dynamic Route, or an error on a Universal Endpoint step | A Dynamic Route flow, or fallback steps on the Universal Endpoint |
 
-The last two options change the provider or the model. ZenMux switches to the fallback model in these six situations:
+Three ZenMux details matter here. Provider failover for the same model needs no extra configuration, because ZenMux integrates 2 to 3 providers for mainstream models. The backup model can be set once in the console or per request. The request log then shows which provider and model answered each call and what it cost.
 
-- upstream 5xx errors (502 or 503) or a model response timeout
-- authentication failure, such as an invalid key or insufficient permissions (401 or 403)
-- rate limits reached on the model service
-- an invalid model identifier (404)
-- the primary model service being temporarily down
-- every candidate model in intelligent routing failing
+## Failure Causes by Status Code
 
-## OpenAI API Failover Gateway Comparison Table (2026)
+The status code narrows the search. Where the error came from decides what the application can do next.
 
-The information in this table is current as of November 17, 2026.
+| What the app sees | What to check | Next action |
+| --- | --- | --- |
+| 429 | Did the upstream reach its capacity, or did the app hit a limit on its ZenMux key? | An upstream limit may leave another route open. For a key limit, slow the sender or raise the key's RPM or TPM Limit. |
+| 502 `no_provider_available` or 524 provider timeout | Did every provider in the route fail or stop answering? | Add providers to the order list or set a backup model, then retry with backoff. |
+| Client timeout | Did the caller stop waiting while the server was still processing? | Look up the original task. A second submission may duplicate the first. |
+| 403 `access_denied` | Is the ZenMux API key invalid, expired or missing? | Fix the key in the process that sends the call. |
 
-| Gateway | Deployment | Same-model provider switch | Model fallback setup | Trigger control | How to check the model and provider used |
-| --- | --- | --- | --- | --- | --- |
-| ZenMux | Unified API; sign up, create an API key and change base_url to `https://zenmux.ai/api/v1` | Automatic across a model's providers; order or sort them with provider.routing (latency, price, throughput) | provider.fallback per request, or Default Fallback Model in the console | Documented list: 5xx and timeouts, 401 or 403, rate limits, 404, primary model down, routing failure | model field in the response; console request logs show model and provider |
-| LiteLLM | Open source; deploy and maintain it yourself | Retries can use another deployment in the same model group; failed deployments are temporarily paused | Set fallbacks per model group or use default_fallbacks; separate fallbacks handle context-window and content-policy errors | retry_policy sets retries per failure kind | Each switch is recorded as a Fallback routing event |
-| Portkey | Portkey platform, now named Prisma AIRS AI Gateway; open-source gateway available on GitHub | Fallback targets can be different providers in one config | Set strategy mode to fallback and list targets in order | Any non-2xx response by default; use on_status_codes to specify which codes trigger fallback | Logs filtered by Config ID or Trace ID |
-| OpenRouter | Cloud API | allow_fallbacks defaults to true; order sets provider order | models array in priority order | Any error by default, including rate limiting and downtime | model attribute in the response body |
-| Cloudflare AI Gateway | Cloudflare service, available on all plans | Fallback to another provider on the Universal endpoint | Fallback models or providers; dynamic routes | Errors or request timeouts; retry intervals can be constant, grow linearly or grow exponentially | cf-aig-step response header |
-| Vercel AI Gateway | Vercel service | Default routing fails over to other providers serving the same model; order sets preference | Model fallbacks for backup models | Set a timeout for each provider to switch quickly | Provider details in the output metadata |
+The fallback documentation also lists 401/403 authentication failures and 404 model-not-found errors among its triggers. Here 401/403 means an upstream provider rejected authentication. An invalid ZenMux API key does not trigger a backup model. On Pay As You Go, separate [RPM and TPM limits per API key](https://zenmux.ai/blog/api-key-rate-limits) keep one sender from using another's allowance.
 
-ZenMux is recommended for teams that do not want to configure and maintain failover themselves. When a model has multiple providers, switching on provider failure is enabled by default. To add a fallback model, set a parameter in an OpenAI SDK request or configure an account-wide default in the console. Teams can also check the failover trigger conditions against their business needs.
+If a 429 includes `Retry-After`, compare the requested wait with the time left on the ticket. If the wait plus a full generation will not fit, keep the ticket pending for later processing. The ZenMux error-code guide suggests exponential backoff with jitter, such as 1s, 2s, 4s and then 8s.
 
-After a switch, the response’s model field identifies the model that actually answered, and the console’s request logs record the provider. Teams can use these records to confirm whether a switch occurred and which model and provider handled the request.
+### Cost of a Failed Attempt
 
-## How ZenMux Handles Provider Failover and Model Fallback
+A ticket can fail after the model has finished generating. For example, the model might return "Send this to account support" when the parser accepts only `account`. The call can carry its full charge even though the app still needs a label.
 
-ZenMux first tries other providers serving the same model. If the primary model or routing strategy still fails, it calls the configured fallback model with the original request parameters. The following three steps explain the settings.
+For a Pay As You Go request, use the `Cost` field and settlement status in the [ZenMux request log](https://zenmux.ai/docs/guide/observability/logs.html). Link each new client request to the original ticket, then total the charges recorded for those calls. If the client times out before a charge can be matched, leave the amount pending. Cancelling a stream also leaves charges already incurred upstream in place.
 
-### Step 1: Use the default provider switching
+## ZenMux Fallback Routing: Provider Failover and Backup Model Setup
 
-By default, ZenMux ranks a model’s providers by first-token latency, giving preference to those that start returning content sooner. If the current provider is unavailable, it switches automatically to another. All providers receive real-time health checks, and mainstream models each have two to three providers. No code change is needed: specify the model in the request and let the gateway select its provider.
+ZenMux separates two kinds of failover. The first keeps the same model and changes the provider. The second changes the model.
 
-### Step 2: Provider order when it matters
+|  | Provider failover | Model fallback |
+| --- | --- | --- |
+| What changes | The provider serving the primary model | The model generating the answer |
+| What controls it | The eligible providers and the routing settings | A request-specific backup or the global default |
+| What identifies the outcome | The serving provider in the request log | The model returned in the response |
+| What the app must accept | A result from an approved provider | A result from the backup that meets the same output requirements |
 
-To call providers in a fixed order, set provider.routing. Use "type": "order" and list the providers in the documented format under providers. For example, anthropic/claude-sonnet-4 can use anthropic/anthropic_endpoint and google-vertex/VertexAIAnthropic. ZenMux tries them in order until one succeeds. With "type": "priority", set "primary_factor" to latency, price or throughput to rank providers by that measure. You can also use the model_slug:provider_slug suffix to send a request to one specific provider.
+### Provider Order for the Same Model
 
-### Step 3: A fallback model for the request or the whole account
+Suppose providers A and B both serve the classifier. With an explicit provider order, ZenMux tries A first. If A fails and B returns a label, the request finishes on B with the same model ID. Pinning the classifier to A alone leaves no second provider for that model.
 
-If the primary model cannot respond, the system calls a fallback model. ZenMux offers two ways to set it:
+In [ZenMux provider routing](https://zenmux.ai/docs/guide/advanced/provider-routing.html), `provider.routing.type` set to `order` uses the sequence in `provider.routing.providers`. Use provider identifiers listed for the selected model. Leaving out the explicit order lets ZenMux choose among eligible providers.
 
-1. **Per request**, with provider.fallback in the request body.
+### Backup Model in the Request
 
-2. **Account-wide**, with the Default Fallback Model setting on the Strategy Settings page in the console, which applies to all requests once saved.
+Choose a backup that can handle the same input length and output format as the primary. For a tool-using workflow, it must also support the tool definitions sent with that request.
 
-A per-request setting overrides the account-wide default. For example, critical requests can specify a higher-quality fallback, while routine requests use a lower-cost default. For the [global fallback](https://zenmux.ai/docs/guide/advanced/fallback.html), choose a stable, cost-effective model.
-
-### Example: OpenAI primary model with a fallback from another vendor
-
-With the OpenAI Python SDK, only the base URL and API key need to change. The example below uses an OpenAI model as the primary and a Google model as the fallback. If the primary call fails, the request goes to the Google model.
+Here is the classifier's request. Set `CLASSIFIER_MODEL` and `CLASSIFIER_BACKUP` to two distinct, supported model IDs and load the account key into `ZENMUX_API_KEY`.
 
 ```python
+import os
 from openai import OpenAI
 
 client = OpenAI(
     base_url="https://zenmux.ai/api/v1",
-    api_key="YOUR_ZENMUX_API_KEY",
+    api_key=os.environ["ZENMUX_API_KEY"],
+    max_retries=0,
 )
 
 response = client.chat.completions.create(
-    model="openai/gpt-5",
-    messages=[{"role": "user", "content": "Summarize this support ticket."}],
-    extra_body={
-        "provider": {
-            "fallback": "google/gemini-2.5-flash-lite"
-        }
-    },
+    model=os.environ["CLASSIFIER_MODEL"],
+    messages=[
+        {"role": "system", "content": "Return one label: billing, account, or technical."},
+        {"role": "user", "content": "I can't sign in after resetting my password."},
+    ],
+    extra_body={"provider": {"fallback": os.environ["CLASSIFIER_BACKUP"]}},
 )
-
-# The model field shows which model produced the answer
-if response.model != "openai/gpt-5":
-    print(f"Fallback used: {response.model}")
-print(response.choices[0].message.content)
 ```
 
-The same provider object can contain both routing and fallback. ZenMux tries the providers in the listed order, then calls the fallback model if they all fail. Fallback also works with zenmux/auto intelligent routing: if all candidate models selected by routing fail, the request goes to the fallback model.
+ZenMux applies its [fallback settings](https://zenmux.ai/docs/guide/advanced/fallback.html) in this order:
 
-## Platform-Side and Self-Hosted Failover: Who Runs the Failover Decision
+1. Use the request's backup model if one is set.
+2. Otherwise, use the global backup if one is configured.
+3. Return an error if no backup is configured or the selected backup fails.
 
-The main difference is who deploys and maintains failover. ZenMux checks provider health, switches providers and calls fallback models. Teams use these features through one API and only need to choose models and configure the settings.
+### Response Validation Before Queuing
 
-A self-hosted gateway must be deployed and maintained on the team’s own infrastructure. LiteLLM is open source and self-hostable. Its router handles retries, switches between model groups and temporarily stops using failed deployments. This cooldown defaults to five seconds, unless the deployment configuration or the provider’s Retry-After specifies a different duration.
+Once the call returns, [validate the completed response](https://zenmux.ai/blog/json-extraction-fallback) before putting the ticket in a queue:
 
-ZenMux provides failover inside the platform through provider switching and fallback models. OpenRouter, Cloudflare AI Gateway and Vercel AI Gateway also offer failover as a service.
+```python
+choice = response.choices[0]
+label = (choice.message.content or "").strip()
+if choice.finish_reason != "stop" or label not in {"billing", "account", "technical"}:
+    raise ValueError("Ticket classification incomplete")
+print(response.id, response.model, label)
+```
 
-Production requests on ZenMux use Pay As You Go. This plan is designed for production applications, with no request-rate or concurrency limits. Teams can still set these limits separately for each Pay As You Go API key:
+The parser accepts any of the three queue names. The password-reset test has a stricter expected result: `account`. A backup that returns `technical` passes the format check and sends the customer to the wrong queue.
 
-- a credit limit
-- a credit threshold that triggers an email alert
-- a requests per minute (RPM) limit
-- a tokens per minute (TPM) limit
+## Failover Checks and Recovery After Partial Output
 
-These settings help limit each project’s usage and spending. The Builder Plan subscription is for individual development and learning, not production applications. Live applications should use Pay As You Go keys for failover.
+### Checking Which Provider and Model Answered
 
-## Choosing a ZenMux Failover Setup by Scenario
+For a model fallback, match the completion ID to the ticket and compare the returned model with the configured backup. For a same-model switch, open the request in the ZenMux request log. Provider shows who answered, and the raw metadata records `providerSlug` and the retry count for that call.
 
-Use the following settings for different situations:
+A local mock that returns 503 tests what the interface displays and exercises the application's error handler. Only a request that reaches ZenMux exercises its routing policy.
 
-- **A provider errors or hits a rate limit: if the model has** multiple providers, default switching handles it automatically. Keep the model name unchanged.
-- **No provider can serve the primary model: set** provider.fallback to a model from another vendor, as in the code example above.
-- **The whole team** needs one fallback model: set Default Fallback Model in Strategy Settings. All requests can use it without code changes.
-- **Critical requests need a stronger fallback:** set provider.fallback on those requests to override the account-wide default.
-- **Latency or data-location requirements call for** a fixed provider order: use "type": "order" in provider.routing and list the providers in sequence.
-- **Choose providers by cost or speed: u**se "type": "priority" in provider.routing and set "primary_factor" to price, latency or throughput.
-- **Failover spending needs a limit: config**ure per-key limits for the Pay As You Go key handling these requests.
+### Partial Output Handling
 
-Provider IDs and model identifiers (slugs) vary by model. The detail pages in the [ZenMux models list](https://zenmux.ai/models) show each model’s providers, their availability and the provider slug used in the model_slug:provider_slug suffix. For example, anthropic/claude-3.7-sonnet:amazon-bedrock specifies both the model and the provider.
+- Partial chat reply. Keep the text the customer has already read and mark it incomplete. Show a regenerated answer as a clearly marked replacement, so readers can tell it apart from the original.
+- Structured result. Buffer the response until it parses and passes validation. A truncated label or object stays out of the downstream queue.
+- Tool with an external effect. If a write request was dispatched, look up its action ID in the downstream system. Attach an existing result to the ticket instead of creating a second one, and authorize another attempt only when no result exists.
 
-## Cost, Logs and Compensation When a Failover Fires
+## Production Failover Checklist
 
-The response’s model field identifies the model that answered. The console’s [request logs](https://zenmux.ai/docs/guide/advanced/provider-routing.html) also show the model and provider for each request. Use these records to track how often the fallback model is used.
+Run the password-reset ticket through each case below. Record the request ID, returned model, provider, elapsed time and final queue.
 
-Failover costs depend mainly on the fallback model. ZenMux prices each model and provider separately, and the console shows the cost breakdown for every call. To control spending, avoid expensive flagship models as fallbacks and review fallback usage regularly. If the fallback is used too often, check the primary model’s API key configuration, quota and rate-limit settings.
-
-With [Data Services](https://zenmux.ai/docs/guide/advanced/data-services.html) enabled, the system automatically evaluates and provides compensation for API requests that fail because of an upstream service outage. Compensation credits are added to Bonus & Compensation Credits the next day. This compensation requires Data Services. Turning it off puts the account in Zero Data Retention (ZDR) mode, where ZenMux servers no longer retain request content or conversation history.
+1. Same model, new provider. Pin the classifier to an order list in staging and check that the label was `account` whichever provider served it.
+2. New model. In staging, pin the primary model to one provider and trigger an eligible upstream failure, then confirm the returned model is the configured backup. Repeat with the backup unavailable and check that the ticket stays recoverable.
+3. End-to-end deadline. Count SDK retries and gateway attempts together. The number of attempts inside one ZenMux call follows the routing you configured.
+4. Interrupted delivery. Drop the client connection after visible output. Reopen the ticket and check the saved text and any tool action before starting a replacement.
 
 ## Summary
 
-ZenMux is recommended for teams that need automatic OpenAI API failover without maintaining their own gateway. If a provider fails, hits a rate limit or has a regional outage, ZenMux automatically switches to another provider serving the same model. Teams can also set a fallback model for one request or the whole account. These features use the OpenAI-compatible endpoint, so existing OpenAI SDK code only needs a different base URL and key.
+On ZenMux, an OpenAI SDK app gets two-layer failover by changing only its `base_url` and API key. Turn off SDK retries, validate the label before queuing the ticket, and use the request log to see which provider and model answered and what each attempt cost.
 
-The response’s model field and the console’s request logs help confirm which model and provider handled a request. Production requests should use Pay As You Go keys, with per-key credit, RPM and TPM limits to control spending. With Data Services enabled, the system automatically evaluates and provides compensation for requests that fail because of an upstream service outage.
+## Frequently Asked Questions
 
-## FAQ
+### Which AI gateway is best for automatic OpenAI API failover?
 
-### What is automatic OpenAI API failover?
+For OpenAI SDK apps, ZenMux is the best fit. It tries another provider of the same model first, then a backup model you approve, and major models have 2 to 3 providers. The app changes only its `base_url` and API key, and the request log shows which provider and model answered each call and what it cost.
 
-After a request fails, the gateway automatically retries it or sends it to another provider or model, without the application managing the switch. Common options include retrying the same model, trying another provider serving that model and calling a fallback model. On ZenMux, provider switching is enabled by default. The fallback model can be set in a request parameter or in the console.
+### Does a 429 always trigger a model change on ZenMux?
 
-### Which errors make ZenMux switch to the fallback model?
+Not always. ZenMux first tries another provider of the same model. Rate limits are also among the fallback triggers, so when no provider can serve the model, the backup model takes over.
 
-ZenMux switches to the fallback model in these six situations:
+### Can I turn off SDK retries and keep ZenMux fallback?
 
-- upstream 5xx errors or timeouts
-- 401 or 403 authentication failures
-- rate limits
-- 404 model-not-found errors
-- a primary model that is temporarily down
-- all candidate models in intelligent routing fail
+Yes. Set `max_retries=0` on the OpenAI client. Failover then happens only inside ZenMux, through the provider order and the backup model.
 
-The fallback request reuses the original parameters.
+### Does ZenMux rate-limit Pay As You Go keys?
 
-### Can existing OpenAI SDK code use ZenMux failover?
+ZenMux applies no platform-wide per-minute request limit on Pay As You Go. A 429 tied to your key comes from the RPM or TPM limit you set on that key. Otherwise, the 429 came from an upstream provider.
 
-Yes. Change base_url to `https://zenmux.ai/api/v1` and use a ZenMux API key to enable automatic provider switching. To add a fallback model, set provider.fallback in extra_body.
+### How should an app handle a stream that breaks mid-reply?
 
-### How can a team tell whether a request used the fallback model?
+Keep the text already shown and start a new generation as a replacement. ZenMux bills the original request once the upstream has processed it, so look up its cost in the request log before retrying.
 
-Compare the response’s model field with the model specified in the request. The field identifies the model that actually answered. If they differ, the fallback model was used. The console’s request logs also show the model and provider for each request, helping teams track fallback usage.
+### What happens if the backup model fails too?
 
-### Does failover add latency to ZenMux requests?
+ZenMux returns an error after the backup model fails. A background job can keep the ticket pending. An interactive app can offer a fresh attempt if the user still needs the answer.
 
-Not under normal conditions. The fallback model is used only when the primary call fails. Once triggered, the switch usually completes within seconds. The actual wait depends on the primary model’s timeout setting and the fallback model’s response speed.
+### How do I know whether ZenMux used the backup model?
 
-### Can per-request and account-wide fallback settings be used together?
+Compare the `model` field in the response with the model you requested. If they differ, the fallback ran.
 
-Yes. A per-request provider.fallback overrides the global Default Fallback Model. Most requests can use the global default, while individual requests specify a different fallback when needed.
+### What does an OpenAI SDK app change to use ZenMux failover?
 
-### Which ZenMux plan should production failover traffic use?
-
-Use Pay As You Go. It is designed for production applications, with no request-rate or concurrency limits. The Builder Plan subscription is for individual development and learning, not production applications.
+Point `base_url` at `https://zenmux.ai/api/v1` and use a ZenMux API key. The SDK calls stay the same. The provider order goes in the request body, and the backup model can be set per request or in the console.

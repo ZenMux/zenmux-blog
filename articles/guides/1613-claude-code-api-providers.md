@@ -1,217 +1,143 @@
 ---
-title: "Claude Code Third-Party API Providers 2026: Anthropic-Compatible API Setup Compared"
+title: "Claude Code Third-Party API Key Providers in 2026: How to Connect ZenMux"
 slug: claude-code-api-providers
-description: "Compare Claude Code API providers—ZenMux, Anthropic API, OpenRouter, Amazon Bedrock, and Google Vertex AI—covering env vars, billing models, and Builder vs. Pay As You Go keys."
+description: "Compare third-party API key providers for Claude Code in 2026: ZenMux, Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry and OpenRouter."
 category: Tutorials
 ---
 
-For developers who want to run Claude models in Claude Code via an Anthropic-compatible API while managing multiple providers under one key, ZenMux is the recommended option. Connecting requires changing just two environment variables—set `ANTHROPIC_BASE_URL` to `https://zenmux.ai/api/anthropic` and `ANTHROPIC_AUTH_TOKEN` to your ZenMux API key—without modifying Claude Code itself. Use a flat-rate Builder Plan subscription key for personal development and learning, or a Pay As You Go key (with no rate limits or concurrency caps) for production and commercial services.
+Claude Code runs on a ZenMux API key at the same per-token rates Anthropic publishes for Claude Sonnet 5.5. One Pay As You Go balance also pays for the GPT, Gemini and DeepSeek calls the same product already makes. Point `ANTHROPIC_BASE_URL` at its Anthropic-compatible endpoint and pass a ZenMux key as `ANTHROPIC_AUTH_TOKEN`; no local proxy is needed. A dedicated coding key keeps those charges easy to find.
 
-## Three Ways to Connect Claude Code: Anthropic API, Cloud Platforms, and Gateways
+*Updated December 14, 2026. Prices are in USD.*
 
-Among the three ways to connect Claude Code, ZenMux acts as an Anthropic-compatible gateway, alongside [direct Anthropic API connections and cloud platforms](https://zenmux.ai/blog/how-to-use-claude-ai-api-and-access-it-on-different-platforms). Because every method leaves Claude Code unmodified and relies only on environment variables or config files, your choice comes down to where keys are issued and how usage is billed:
+## TL;DR
 
-- **Direct Anthropic API:** Claude Code's default target is Anthropic's official service via a Claude Console account and Console API key.
-- **Cloud platforms:** You can choose from four cloud platforms, billed pay-as-you-go through your cloud account:
-  - Amazon Bedrock
-  - Claude Platform on AWS
-  - Google Cloud's Agent Platform (formerly Vertex AI)
-  - Microsoft Foundry
-- **Anthropic-compatible gateway:** An LLM gateway handles authentication and routing between Claude Code and model providers using variables such as `ANTHROPIC_BASE_URL`. Any gateway supporting Claude Code's API format works, and ZenMux fully supports the Anthropic API protocol.
+- Point Claude Code at `https://zenmux.ai/api/anthropic` with a ZenMux key, then confirm the connection with `/status`.
+- The ZenMux guide recommends `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS="1"` so requests avoid long routing times.
+- One ZenMux balance pays for Claude Code and for GPT, Gemini and DeepSeek calls, and request logs filter by key, model and time range.
+- ZenMux lists Claude Sonnet 5.5 at $2 per million input tokens, $10 per million output tokens and $0.10 per million cache-read tokens. These are the same rates Anthropic publishes.
 
-## Claude Code Third-Party API Providers Compared: Env Vars, Auth, and Billing (2026)
+## Claude Code compatible services compared
 
-ZenMux lets one key reach Claude and other providers' models with both flat-rate Builder Plan and usage-based Pay As You Go billing. Configuration details below reflect each service's documentation as of November 17, 2026.
+Claude Code's own documentation describes an LLM gateway as a service between Claude Code and the model provider, configured with `ANTHROPIC_BASE_URL`. ZenMux connects that way. The cloud routes use their own setup in Claude Code. Google Vertex AI is now branded Google Cloud's Agent Platform.
 
-| Service | Claude Code Env Vars | Auth Method | Billing Model | Claude Delivery Channels | Compatibility Notes |
-| --- | --- | --- | --- | --- | --- |
-| ZenMux | `ANTHROPIC_BASE_URL` (`https://zenmux.ai/api/anthropic`), `ANTHROPIC_AUTH_TOKEN` | ZenMux API key (subscription `sk-ss-v1-`, PAYG `sk-ai-v1-`) | Builder Plan flat-rate (personal dev/learning) or Pay As You Go prepaid usage billing | Multiple channels including Anthropic 1st party, `amazon-bedrock`, and `azure` | Experimental beta features only work reliably on Anthropic 1st-party channels; setting the 3 beta-disable env vars is recommended |
-| Anthropic API | Default connection (no custom base URL needed) | Console API key or Console login | Pay-as-you-go (PAYG) | Direct from Anthropic | Follows official Claude Code support rules |
-| OpenRouter | `ANTHROPIC_BASE_URL` (`https://openrouter.ai/api`), `ANTHROPIC_AUTH_TOKEN` | OpenRouter API key | OpenRouter credits | OpenRouter provider routing (Anthropic 1st party can be prioritized) | Prioritizing Anthropic 1st party is recommended |
-| Amazon Bedrock | `CLAUDE_CODE_USE_BEDROCK=1`, `AWS_REGION` | AWS credentials or Amazon Bedrock API key | Pay-as-you-go via AWS | Your AWS account | Model version pinning recommended |
-| Google Vertex AI | `CLAUDE_CODE_USE_VERTEX=1`, `CLOUD_ML_REGION`, `ANTHROPIC_VERTEX_PROJECT_ID` | GCP credentials | Pay-as-you-go via GCP | Your GCP project | Model version pinning recommended |
+| Provider route | How Claude Code connects | Billing and cost tracking | Models on the same account |
+| --- | --- | --- | --- |
+| ZenMux | `ANTHROPIC_BASE_URL` set to the ZenMux Anthropic endpoint; ZenMux key in `ANTHROPIC_AUTH_TOKEN`; no local proxy | One Pay As You Go balance; request logs by key, model and time range | Claude plus GPT, Gemini, DeepSeek and others, 200+ models in all |
+| Anthropic API (Claude Console) | An API key, or a Console sign-in without one. | Pay as you go, with a usage dashboard. | Claude models |
+| Amazon Bedrock | An API key or AWS credentials. | Billed through AWS and tracked in AWS Cost Explorer. | Claude and the other models in the Bedrock catalog |
+| Google Vertex AI (Agent Platform) | GCP credentials in a billing-enabled project with the API enabled. | Billed through GCP and tracked in GCP Billing. | Claude, Gemini and other Model Garden models |
+| Microsoft Foundry | An API key or Microsoft Entra ID. | Billed through Azure and tracked in Azure Cost Management. | Claude and the other models in the Foundry catalog |
+| OpenRouter | Its Anthropic-compatible base URL with an OpenRouter key in `ANTHROPIC_AUTH_TOKEN`. Its Claude Code support is guaranteed only with the Anthropic first-party provider. | Billed to the OpenRouter account. | Claude and the other models in the OpenRouter catalog |
 
-With ZenMux, one key covers Claude alongside GPT, Gemini, Qwen, and other models inside [Claude Code](https://zenmux.ai/docs/best-practices/claude-code.html). If you omit model override variables, Claude Code uses its built-in default official Anthropic Claude series; stick to Claude models when operating within Anthropic's supported scope.
+## ZenMux setup for Claude Code in three steps
 
-Models are sourced from official providers or authorized cloud partners, with Claude delivered over multiple channels (Anthropic 1st party, `amazon-bedrock`, `azure`, etc.) that fail over automatically on outages, rate limits, or regional disruptions.
+1. Create a Pay As You Go key in the account that should pay for the repository. For company work, switch to the organization before creating the key. Load it into `ZENMUX_API_KEY` through your secret store.
+2. In the Bash shell that will launch Claude Code, set the endpoint, credentials and the recommended beta switch:
+   ```bash
+   export ANTHROPIC_BASE_URL="https://zenmux.ai/api/anthropic"
+   export ANTHROPIC_AUTH_TOKEN="${ZENMUX_API_KEY:?Set ZENMUX_API_KEY first}"
+   export ANTHROPIC_API_KEY=""
+   export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS="1"
+   claude
+   ```
+3. Inside the session, enter `/status`. Look for the ZenMux base URL and `ANTHROPIC_AUTH_TOKEN` as the credential source. Then enter `/model` to see which model the session will use.
 
-Developers can choose the billing model that fits their stage: a Builder Plan subscription key for predictable monthly personal spend, or a Pay As You Go key for production usage. Because the two key types are independent, you can develop on a subscription key and switch to Pay As You Go at launch.
+The empty `ANTHROPIC_API_KEY` clears any direct Anthropic key inherited by this shell. Setting the variables before launch also covers first login and logging in again after logout, when the settings-file environment block may not load. The ZenMux guide recommends disabling experimental betas so requests avoid long routing times. The [ZenMux Claude Code guide](https://zenmux.ai/docs/best-practices/claude-code.html) lists these variables and the matching status fields.
 
-## ZenMux API Key Types: Builder Plan Subscription Keys vs. Pay As You Go Keys
+Production repositories belong on Pay As You Go keys. The Builder Plan subscription is for personal development and must not be used in production. The ZenMux explainer on [Claude Code limits](https://zenmux.ai/blog/understanding-claude-code-limits) covers rate limits and this key choice.
 
-ZenMux offers two key types for Claude Code depending on whether your workload is personal development or commercial production.
+## Anthropic-compatible endpoint and credential variables
 
-Subscribe to a [Builder Plan](https://zenmux.ai/docs/guide/subscription.html) and create a key starting with `sk-ss-v1-` in the subscription dashboard. Tiers are Free, Starter, Max, and Ultra; Free is for web Studio Chat trials, so CLI/IDE tools like Claude Code require Starter or above. One subscription key works across multiple coding tools:
+Claude Code sends Anthropic Messages requests. ZenMux accepts that format at `https://zenmux.ai/api/anthropic`, so the CLI connects directly. Claude Code still reads files and runs permitted tools in the working environment. Only the model call goes to the configured endpoint.
 
-- Claude Code
-- CodeX
-- Open Code
-- OpenClaw
-- Cline
-- VS Code Copilot and others
+The environment variable names belong to the client. The variable is named `ANTHROPIC_AUTH_TOKEN`, but its value is a ZenMux credential when the destination is ZenMux.
 
-Tier quotas, Flow conversions, and included models reflect pricing as of November 17, 2026 (see the Pricing page for updates).
+## Claude model aliases and model slots on ZenMux
 
-Allowed uses under the subscription plan include:
-
-- Personal development and learning
-- Vibe coding
-- Rapid prototyping
-- Personal projects and non-commercial apps
-
-For company services and end-user applications, use a Pay As You Go key from the start—and switch keys before moving a subscription-built project into production or commercial operation, as subscription keys are strictly for non-production personal use.
-
-To use [Pay As You Go](https://zenmux.ai/docs/guide/pay-as-you-go.html), top up your balance and generate a key starting with `sk-ai-v1-` under API Keys. It bills per token with no rate limits or concurrency caps, and enabling `Enable Limits` lets you configure per-key:
-
-- Credit Limit
-- Requests Per Minute (RPM) Limit
-- Tokens Per Minute (TPM) Limit
-- Supported Models
-
-Per-key limits make it straightforward to track and cap Claude Code spend per project.
-
-## Connecting Claude Code to ZenMux: Setting ANTHROPIC_BASE_URL and ANTHROPIC_AUTH_TOKEN
-
-Connection requires two environment variables: `ANTHROPIC_BASE_URL` for the service endpoint and `ANTHROPIC_AUTH_TOKEN` for your API key. Setting them in your shell profile is recommended over `~/.claude/settings.json`, because starting in Claude Code v2.0.7x, `env` entries in `settings.json` may not load reliably on initial sign-in or after logging out and back in.
-
-1. Issue a subscription key (`sk-ss-v1-`) or Pay As You Go key (`sk-ai-v1-`) based on your use case above.
-
-2. Check your shell (`echo $SHELL`) and open `~/.bashrc` (bash) or `~/.zshrc` (zsh).
-
-3. Append the following block to your shell config file, replacing the placeholder token with your actual key (macOS/Linux example):
+Claude Code has named model slots. The following Bash settings map the Haiku, Sonnet and Opus slots to Claude 5.5 versions through ZenMux aliases. Set them before launching a fresh session.
 
 ```bash
-# ============== Steps ==============
-# 1. Determine which shell you use (usually bash or zsh):
-#    - If you use bash, edit ~/.bashrc
-#    - If you use zsh, edit ~/.zshrc
-#    - If unsure, run echo $SHELL to check
-# 2. Append the following to the end of the appropriate config file (remember to replace the API Key)
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-5-5"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="claude-sonnet-5-5"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="claude-opus-5-5"
+```
 
-# ============= ZenMux + Claude Code configuration =============
-# Connect Claude Code to ZenMux instead of Anthropic's official service
+These settings choose which version each slot opens. The developer still chooses the model for the session. Every ZenMux model page lists the aliases it supports, such as `claude-sonnet-5-5` on the [Claude Sonnet 5.5](https://zenmux.ai/anthropic/claude-sonnet-5.5) page.
 
-# Core configuration: ZenMux service endpoint and authentication
-export ANTHROPIC_BASE_URL="https://zenmux.ai/api/anthropic"  # ZenMux Anthropic-compatible endpoint
-export ANTHROPIC_AUTH_TOKEN="sk-ss-v1-xxx"                   # Replace with your ZenMux API Key (subscription sk-ss-v1-xxx or pay-as-you-go sk-ai-v1-xxx)
+### Effort control and 1M context with Claude aliases
 
-# Avoid conflicts: if ANTHROPIC_API_KEY was ever set on this machine, explicitly clear it
+Some Claude Code features depend on recognizing the model name. ZenMux maps the alias `claude-sonnet-4-6` to the catalog ID `anthropic/claude-sonnet-4.6`. Both identify the same model on the gateway. The alias matches the name Claude Code checks before it enables effort control and the 1M context window. If a session answers prompts but an expected control is missing, check the selected name against the [ZenMux model aliases](https://zenmux.ai/docs/guide/advanced/model-alias.html).
+
+For a non-Claude model inside Claude Code, set its full ZenMux model ID manually. No alias exists that the tool recognizes for those models.
+
+## Coding task cost on Claude Sonnet 5.5
+
+ZenMux lists Claude Sonnet 5.5 at the same per-token rates Anthropic publishes, so routing through ZenMux adds no per-token markup on this model. The 5% top-up service fee is currently waived.
+
+| Token type | ZenMux rate per million tokens (as of December 11, 2026) |
+| --- | --- |
+| Ordinary input | $2 |
+| Output | $10 |
+| Cache read | $0.10 |
+| Cache write, 5-minute | $2.50 |
+| Cache write, 1-hour | $4 |
+
+A task's cost follows one formula. Multiply each token count, in millions, by its rate and add the results. Cost = ordinary input × input rate + cache reads × cache-read rate + cache writes × write rate + output × output rate.
+
+Count each input token once. Tokens billed as cache reads are not also billed as ordinary input. In each ZenMux request log, the Input Tokens popover breaks input into base prompt, cache-read and cache-write tokens.
+
+The model sets the per-token rates, so match the model to the task. Sonnet fits a scoped fix where a failing test already names the function, the input and the expected result. Haiku fits short, low-risk edits such as a changelog entry or a docstring. Opus is the one to try when a change spans several modules and a reviewer needs a more careful first draft. ZenMux lists Claude Haiku 5.5 at $0.10 per million input tokens and $0.50 per million output tokens for prompts under 100K tokens. From 100K prompt tokens, the Haiku rates are $0.50 and $2.50. Claude Opus 5.5 is listed at $4 per million input tokens and $20 per million output tokens. The slot settings above map each of the three to its 5.5 version.
+
+## Terminal and CI setup checks for Claude Code
+
+In a staging repository, give Claude Code a task with a known answer, such as fixing one failing test. The test result and the diff show whether the session could use the repository tools. If the terminal and VS Code behave differently, the ZenMux guide to [Claude Code in the terminal and VS Code](https://zenmux.ai/blog/claude-code-terminal-vscode) covers where each one reads its settings.
+
+A CI runner has its own environment. To check the model connection without repository tools, install Claude Code on the runner and inject a dedicated Pay As You Go key as `ZENMUX_API_KEY`. Then run this Bash step:
+
+```bash
+export ANTHROPIC_BASE_URL="https://zenmux.ai/api/anthropic"
+export ANTHROPIC_AUTH_TOKEN="${ZENMUX_API_KEY:?CI secret is missing}"
 export ANTHROPIC_API_KEY=""
+export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS="1"
 
-# Performance (strongly recommended): disable beta features to avoid long routing times on non-first-party Anthropic providers (see the explanation below)
-export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS="1"            # Disable experimental beta features
-export CLAUDE_CODE_ATTRIBUTION_HEADER="0"                    # Turn off the attribution header
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"          # Disable non-essential telemetry traffic
-
-# Optional settings
-export API_TIMEOUT_MS="30000000"                             # API request timeout (milliseconds)
-
-# Note: the core variables above are sufficient. If you don't set model-related variables,
-# Claude Code uses its built-in default models (Anthropic's official Claude series).
-# To customize models, see the "Changing / specifying the default model" section below.
-
-# 3. Apply the configuration (pick one):
-# Option 1: Reload the config file (recommended)
-source ~/.bashrc  # if you use bash
-# or
-source ~/.zshrc   # if you use zsh
-
-# Option 2: Restart the terminal window
+claude -p --model claude-sonnet-5-5 --tools "" \
+  'Reply with the single word OK.'
 ```
 
-4. Open a new terminal, go to your project directory, and run `claude`. Claude Code reads `ANTHROPIC_AUTH_TOKEN` and authenticates against `ANTHROPIC_BASE_URL` automatically with no interactive login needed.
+The `--tools ""` flag disables all built-in tools, so the step tests only the model call. This command sends a paid model request. If it succeeds but the repository task fails, inspect the runner's working directory, tool permissions and test dependencies.
 
-5. Inside Claude Code, run `/status` to confirm `Auth token` is `ANTHROPIC_AUTH_TOKEN` and `Anthropic base URL` is `https://zenmux.ai/api/anthropic`.
-
-6. When overriding default models, use official Claude aliases rather than full ZenMux model IDs (such as `anthropic/claude-sonnet-4.6`), because Claude Code matches built-in model strings to enable native features like 1M context and effort control:
-
-```bash
-# ✅ Recommended: aliases enable all of Claude Code's native features (1M context, effort control, etc.)
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-4-5"     # Fast tier
-export ANTHROPIC_DEFAULT_SONNET_MODEL="claude-sonnet-4-6"   # Balanced tier
-export ANTHROPIC_DEFAULT_OPUS_MODEL="claude-opus-4-7"       # Powerful tier
-```
-
-## Setup Differences: Anthropic API, OpenRouter, Amazon Bedrock, and Google Vertex AI
-
-Anthropic API, OpenRouter, Amazon Bedrock, and Google Vertex AI differ mainly in configuration variables and billing accounts (as of November 17, 2026).
-
-### Anthropic API (Claude Console)
-
-As Claude Code's default connection target, Anthropic API requires no custom base URL. Create a Claude Console account, generate an API key in API keys, monitor quotas under Rate limits and Spend limits, and pay usage-based billing tracked in the Console dashboard.
-
-### OpenRouter
-
-OpenRouter requires three variables:
-
-- `ANTHROPIC_BASE_URL`: `https://openrouter.ai/api`
-- `ANTHROPIC_AUTH_TOKEN`: OpenRouter API key
-- `ANTHROPIC_API_KEY`: explicitly cleared (`""`)
-
-Usage is billed from OpenRouter credits, and prioritizing Anthropic 1st party as the top provider is recommended for Claude Code compatibility.
-
-### Amazon Bedrock
-
-Amazon Bedrock requires an AWS account with Bedrock access and appropriate IAM permissions (plus a one-time use-case form per account before first invoking Anthropic models). Set `CLAUDE_CODE_USE_BEDROCK=1` and `AWS_REGION`, or pick `3rd-party platform` at login / run `/setup-bedrock`. Authentication uses AWS profiles, Bedrock API keys, or access keys, billed pay-as-you-go through AWS.
-
-### Google Vertex AI
-
-Google Vertex AI is now branded as Google Cloud's Agent Platform. It requires a billing-enabled GCP account, a GCP project with the Agent Platform API enabled, and Claude access requested in Model Garden. Set:
-
-- `CLAUDE_CODE_USE_VERTEX=1`
-- `CLOUD_ML_REGION`
-- `ANTHROPIC_VERTEX_PROJECT_ID`
-
-You can also configure credentials, project, and region with `/setup-vertex`; billing runs pay-as-you-go through GCP.
-
-## Claude Code Compatibility Checklist: Model Names, Betas, and Auth
-
-When running Claude Code through an Anthropic-compatible gateway like ZenMux, verify five items upfront to prevent setup issues:
-
-1. **Use aliases for official Claude models.** While `claude-sonnet-4-6` and `anthropic/claude-sonnet-4.6` refer to the same model, Claude Code requires the alias to enable 1M context and effort control.
-
-2. **Experimental beta features only work reliably on Anthropic 1st-party channels.** Set these three variables for fast routing across available providers:
-
-- `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`
-- `CLAUDE_CODE_ATTRIBUTION_HEADER`
-- `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`
-
-3. **Use full model IDs for non-Claude models** (GPT, Gemini, Doubao, etc.) rather than Claude aliases. Note that Anthropic does not endorse, manage, or audit third-party gateways, and non-Claude models routed through gateways are outside Anthropic's support scope.
-
-4. **Pick models that support the Anthropic protocol.** Turn on the `Anthropic API Compatible` filter on the [Models](https://zenmux.ai/models) page to see models callable from Claude Code.
-
-5. **Verify active credentials.** Whenever gateway credentials are active, requests use them rather than any **claude.ai subscription** quota, billing the credential owner per token. Setting only `ANTHROPIC_BASE_URL` without gateway credentials falls back to your saved `claude.ai` login.
+To find the charge, filter the [ZenMux request logs](https://zenmux.ai/docs/guide/observability/logs.html) by the coding key, time window and model. An interactive fix can take several calls. Include the calls made before the successful revision when adding up the cost of the fix.
 
 ## Summary
 
-For developers who want to use Claude in Claude Code via an Anthropic-compatible API while managing multiple providers with one key, ZenMux is the recommended gateway. Configure `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`, get automatic failover across official Claude provider channels, use Builder Plan keys for personal learning/dev and Pay As You Go keys for production, pass Claude aliases for official models, and set the three beta-disable variables. Stick to Claude models when operating within Anthropic's supported scope.
+Teams that want Claude Code and their other model calls on one Pay As You Go balance can run both on a ZenMux key. Setup is a few environment variables exported before launch and a `/status` check inside the session. Choose Haiku, Sonnet or Opus by the size and risk of the task. Claude Sonnet 5.5 on ZenMux is listed at the same per-token rates Anthropic publishes.
 
-## Frequently Asked Questions
+## FAQ
 
-### Can I run company production services on a Builder Plan subscription key?
+### What authenticates Claude Code requests on the ZenMux route?
 
-No—use a Pay As You Go key for company services. ZenMux's subscription plans are designed strictly for non-production personal development, learning, and vibe coding; production workloads, commercial products, end-user apps, and multi-user account sharing are not permitted. Switch to Pay As You Go before launch while keeping your subscription key for personal work.
+A ZenMux API key does. The Pay As You Go key authenticates the requests and the selected ZenMux account pays for them, so no personal Claude subscription is involved.
 
-### Can I connect Claude Code using the ZenMux Free tier?
+### Why does the terminal work while CI reports a missing credential?
 
-No—Claude Code requires Builder Plan Starter or higher, or a Pay As You Go key. The Free tier is for trying basic models in web Studio Chat, whereas API-key tools such as Claude Code, Cursor, and CodeX require at least Starter or a Pay As You Go balance.
+The runner starts a separate process. Inject its key into that job and set the endpoint and token in the step that actually launches `claude`.
 
-### Does Claude Code still run Anthropic's Claude through ZenMux?
+### Which model name belongs in the Sonnet slot?
 
-Yes. Without custom model overrides, Claude Code defaults to the official Anthropic Claude series. ZenMux sources models from official providers or authorized cloud partners, serving Claude over Anthropic 1st-party, `amazon-bedrock`, and `azure` channels. Use aliases when overriding `ANTHROPIC_DEFAULT_*_MODEL` with Claude models, or full model IDs for other models, and stick to Claude models to stay within Anthropic's support scope.
+Use the ZenMux alias for the version you intend to run. For example, `claude-sonnet-5-5` selects Sonnet 5.5 and `claude-sonnet-4-6` selects Sonnet 4.6.
 
-### Why isn't 1M context enabled in Claude Code?
+### Can Claude Code on ZenMux use the 1M context window?
 
-Usually because a full model ID with the `anthropic/` prefix was set instead of an alias. Claude Code checks model names against hardcoded strings before enabling 1M context and effort control, so `anthropic/claude-sonnet-4.6` does not match. Change it to an alias such as `claude-sonnet-4-6`, reload your shell profile, and restart Claude Code.
+Yes, with the Claude alias. ZenMux aliases such as `claude-sonnet-4-6` match the name Claude Code checks before it enables the 1M context window and effort control.
 
-### Which payment methods does ZenMux support?
+### Can Claude Code on ZenMux call non-Claude models?
 
-ZenMux supports Stripe credit cards and Alipay. Pay As You Go top-ups via Stripe or Alipay credit your balance immediately, priced in USD where 1 credit equals $1 of API usage (listed prices exclude applicable taxes).
+Yes. Set the model's full ZenMux ID in Claude Code, because Claude Code has no built-in alias for non-Claude models.
 
-### What happens if both a claude.ai subscription login and a ZenMux key are present?
+### Which ZenMux key type suits production Claude Code work?
 
-When `ANTHROPIC_AUTH_TOKEN` is set, requests authenticate with your ZenMux key and do not consume `claude.ai` subscription limits. Your saved `claude.ai` login remains on disk but is not sent while gateway credentials are active. Explicitly clear `ANTHROPIC_API_KEY` if it was previously set to avoid conflicts.
+A Pay As You Go key suits production work. The Builder Plan subscription is limited to personal development and learning.
 
-### What do I need to enable to receive ZenMux compensation?
+### How can I tell whether a coding task was billed to the right organization?
 
-Keep Data Services enabled on your account. Requests hitting unsatisfactory content (including hallucinations) or high latency qualify for automatic compensation, deposited the next day under `Bonus & Compensation Credits` in your Pay As You Go balance. Turning Data Services off activates Zero Data Retention (ZDR) mode, which disables server-side request storage and features that depend on it, such as compensation and request logs.
+Check where the coding key was created. A key created after switching to the organization bills that organization. If two jobs share a key and overlap in time, timestamps alone may not tell them apart. Separate keys for interactive work and CI keep overlapping jobs apart.

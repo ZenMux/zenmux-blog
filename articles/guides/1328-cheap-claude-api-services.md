@@ -1,127 +1,113 @@
 ---
-title: "Claude API Cost Guide 2026: Model Selection, Prompt Caching, and Billing"
+title: "Cheap Claude API Proxy Services in 2026: Pricing, Alternatives and Reliability"
 slug: cheap-claude-api-services
-description: "Use ZenMux to choose Claude models for your tasks, inspect cache usage, and reconcile actual request charges to manage API costs."
+description: "ZenMux serves Claude at Anthropic list rates and cuts cost with Haiku 5.5, prompt caching and Builder Plan. Compare Claude API routes and reseller checks."
 category: Product
 ---
 
-For teams seeking lower-cost Claude API access with managed integration and itemized usage, ZenMux is the recommended starting point. Compare the Claude model and provider rates, preserve the request format your application needs, and verify the cost of a usable answer. OpenRouter, Vercel AI Gateway and self-hosted LiteLLM offer different payment or operating arrangements; use them as comparisons for the costs that matter to your workload. ZenMux lets teams assess total cost through model selection, supported caching, and request-level cost records. The information in this article is current as of November 26, 2026.
+ZenMux sells Claude API access without a reseller in the chain: Claude runs through Anthropic and Google Vertex at Anthropic's list rates. It then lowers the bill with Haiku 5.5, prompt caching and Builder Plan for personal development. On ZenMux, Claude Haiku 5.5 costs $0.10 per million input tokens for prompts up to 100,000 tokens. A Claude Sonnet 5.5 cache read costs $0.10 per million tokens, against $2 for ordinary input. The running example is a support app: Haiku 5.5 sorts refund tickets, and Sonnet 5.5 drafts each reply from the same refund policy.
 
-## Cheap Claude API Services: Choose by the Cost You Want to Reduce
+*Updated December 14, 2026. Prices are in USD before tax. ZenMux and Anthropic rates are listed rates as of December 11, 2026.*
 
-To reduce Claude costs in an application, choose a lower-priced model that meets the task requirements, reduce repeated input, or compare gateway charges with the cost of operating existing infrastructure. The table groups service choices by cost component, using Anthropic’s direct API as a price reference.
+## Cheap Claude API Proxy Services Compared: Pricing and Fees
 
-| Your situation | Service to consider | Claude cost structure | What to include in the budget |
-|---|---|---|---|
-| Want managed access and request-level cost review | ZenMux | Prices by model and provider; applicable cache categories | Chosen route, actual usage and account charges |
-| Want a hosted model marketplace | OpenRouter | Provider list rates; credit-purchase platform fee | Standard 5.5% or Business 8% fee at top-up |
-| Want hosted access without token markup | Vercel AI Gateway | Provider list rates; no token markup or token platform fee | Applicable payment processing and enabled add-ons |
-| Already operate infrastructure and upstream accounts | LiteLLM | Own upstream provider bill plus gateway operation | Compute, maintenance and any selected paid features |
-| Need only Anthropic’s own API | Anthropic direct | Published model and feature rates | Actual model, context tier and optional features |
+ZenMux offers three cost-saving options for Claude. The table shows Sonnet 5.5 rates per million tokens and the cost-saving options each official page lists.
 
-ZenMux is useful when model selection, supported caching, and cost review need to work together. Choose a model that passes the task first, then evaluate the full cache sequence, including the initial write and the number of subsequent reads.
+| Route | Sonnet 5.5 input / output per million | Sonnet 5.5 cache read per million | Fees on top of token rates | Cost-saving options in official docs |
+| --- | --- | --- | --- | --- |
+| ZenMux | $2 / $10 | $0.10 | 1 credit = $1 of API usage; 5% top-up service fee, currently waived | Claude Haiku 5.5; prompt caching; Builder Plan for personal development |
+| Anthropic direct | $2 / $10 | $0.10 | Not listed | Batch API at 50 percent off input and output tokens; prompt caching |
+| OpenRouter | $2 / $10 | $0.10 | 5.5% fee on card credit purchases on Standard ($0.80 minimum); 8% platform fee on Business | Provider sorting by price; prompt caching |
+| Vercel AI Gateway | $2 / $10 | $0.10 | No markup and no platform fee on tokens; payment processing fees may apply | Provider sorting by cost; automatic caching; batch processing at a discount, 50% for most models |
+| LiteLLM | Not listed | Not listed | Not listed | Per-key budgets and spend tracking |
 
-## Managed Access: ZenMux, OpenRouter and Vercel
+Three parts of ZenMux lower a Claude bill without leaving official channels:
 
-[ZenMux](https://zenmux.ai/docs/guide/observability/pricing.html) offers Anthropic-compatible and OpenAI-compatible routes, so an existing SDK can use the appropriate request format. Compare the selected model and provider rates, including applicable input, output and cache categories. Cost analytics separates Pay As You Go spending by model, key and provider for bill reconciliation.
+1. **Official channels only.** ZenMux models come from official providers or authorized cloud partners.
+2. **Cost tools on one key.** Haiku 5.5 for routine steps and prompt caching for repeated context both work through the same ZenMux API key.
+3. **One account for Claude and other models.** ZenMux lists 200+ models behind OpenAI-, Anthropic- and Vertex AI-compatible endpoints, and Pay As You Go has no rate limit and no concurrency limit.
 
-For another hosted option, OpenRouter bills inference at the provider’s list price. Its platform fee is collected when buying credits: 5.5% on Standard and 8% on Business. Allocate this purchase fee once when calculating request costs. Choose the plan for its features and payment arrangement, then compare total spend for the intended workload.
+## Official Anthropic API Alternatives and Discounted Claude Proxies
 
-Vercel AI Gateway offers another billing arrangement to compare with ZenMux. It charges provider list rates with no token markup or token platform fee; payment processing and enabled add-ons are separate. It is worth comparing when the application already uses Vercel AI tooling and wants managed access.
+ZenMux belongs to the official-channel route, one of two routes that a search for a cheap Claude API proxy turns up. The first route is below-list resale. These services advertise Claude access under Anthropic's published rates. Their offer pages may not name where the capacity comes from. The second route is an official channel at list rates: Anthropic itself, cloud platforms that serve Claude, or a gateway such as ZenMux that routes to them.
 
-For all three, match the exact Claude version and required protocol before comparing rates. An older Sonnet quote, a newer Opus quote and a personal subscription cover different purchases. Keep a dated price for the selected model beside the application’s expected workload.
+The risks of the first route come from what the buyer cannot see. The upstream account may not be verifiable. The model that answers may not be the model on the invoice. Prompts may pass through servers whose retention terms are unpublished. On the official-channel route, savings come from model choice, caching and plan choice, so the model on the bill stays the model that answered. A ZenMux guide covers [Claude API pricing through official channels](https://zenmux.ai/blog/claude-api-official-pricing-gateways) in more depth.
 
-## Self-Hosted Access: When LiteLLM Can Lower Gateway Overhead
+## Discounted Claude API Proxy Checks Before Payment
 
-For teams considering self-hosting, LiteLLM is an open-source, self-hosted gateway. Its Anthropic integration uses the configured upstream credentials and model. You continue paying the model provider; the gateway software does not turn Claude inference into a free service.
+ZenMux answers each of the checks below in its public docs and model pages, which gives a baseline for judging any below-list offer.
 
-Self-hosting can be economical when a team already operates deployment, monitoring and incident response. Include hosting, upgrades, key management and engineering time in the comparison. For a small application, building a new operations process may cost more than the gateway fees it saves.
+1. **Compare the rate with Anthropic's pricing page.** Match the model, the token category and the prompt length tier. ZenMux lists Sonnet 5.5 at $2 input and $10 output per million tokens.
+2. **Find the named upstream.** A trustworthy route names the provider per model. The [Sonnet 5.5 model page](https://zenmux.ai/anthropic/claude-sonnet-5.5) on ZenMux lists Anthropic and Google Vertex.
+3. **Read the response fields.** Send one test request and check the `model` field and the usage fields. ZenMux request logs also record which provider served each call.
+4. **Read the data policy.** Look for how long prompts and outputs are kept and who can read them. ZenMux offers a Data Processing Addendum (DPA), and its SOC 2, ISO 27001 and GDPR work is in progress.
+5. **Read the refund terms for prepaid balances.** ZenMux accepts refund requests within 24 hours of a subscription or a single top-up.
 
-Use the same monthly workload for both options: upstream usage plus operating costs for LiteLLM, and usage plus applicable account or platform charges for a hosted gateway. Identify who handles upgrades, provider-key rotation and model retirement. Keep fixed operating costs separate from usage-based inference charges.
+## Claude API Cost Reduction on ZenMux
 
-## Short, One-Off Requests: Match the Claude Model to the Task
+ZenMux offers three ways to lower a Claude bill. To switch, the app changes the base URL, the API key and the model ID, such as `anthropic/claude-sonnet-5.5`. The OpenAI-compatible base URL is `https://zenmux.ai/api/v1`, and the Anthropic-compatible one is `https://zenmux.ai/api/anthropic`.
 
-For classification, extraction, or short rewriting tasks on ZenMux, choosing the right model can affect costs more than cache tuning. Start from [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)’s model prices, then check the same model through the service you intend to use. The table below gives standard direct-API references for three Claude 5.5 models on the ZenMux shortlist, in USD per million tokens. The Haiku row applies to prompts up to 100,000 tokens. Gateway offers, cloud regions and other applicable conditions must be priced separately.
+### Claude Haiku 5.5 Pricing for Routine Steps
 
-| Model reference | Ordinary input | Output | Scope |
-|---|---|---|---|
-| ZenMux — selected Claude route | Use current route price | Use current route price | Price the selected model/provider; direct references below |
-| Claude Haiku 5.5 | 0.10 | 0.50 | Prompts up to 100,000 tokens |
-| Claude Sonnet 5.5 | 2 | 10 | Base token rates; features priced separately |
-| Claude Opus 5.5 | 4 | 20 | Base token rates; features priced separately |
+ZenMux prices Claude Haiku 5.5 by prompt length. For prompts up to 100,000 tokens, it costs $0.10 per million input tokens and $0.50 per million output tokens. Prompts over 100,000 tokens cost $0.50 input and $2.50 output per million tokens. Both short-prompt rates are 5% of the Sonnet 5.5 rates. Anthropic's pricing page describes Haiku 5.5 for high-volume tasks such as classification, extraction and routing. In the support app, Haiku 5.5 labels each refund ticket, and only tickets that need a drafted reply go to Sonnet 5.5. Moving routine steps to a smaller model is one way to lower the [cost per completed task](https://zenmux.ai/blog/reducing-llm-cost-optimization-per-task).
 
-These are direct-API references for the named versions; confirm that the chosen service offers the model. Haiku 5.5 prompts above 100,000 tokens use a different listed tier, USD 0.50 input and USD 2.50 output per million tokens. Check current availability and pricing for the model selected on ZenMux. Test the least expensive candidate that can meet the task’s written acceptance criteria, and move to a more capable model when the task needs it.
+### Prompt Caching Costs for Repeated Claude Prompts
 
-Control output length on the selected ZenMux Claude route as well. An extraction that returns the required fields can cost less than an otherwise equivalent answer with an unnecessary explanation. Specify the required format and inspect stop_reason so a short, truncated answer is not counted as a completed task.
+ZenMux bills Claude prompt caching at the provider's listed cache rates. For Sonnet 5.5, a cache read costs $0.10 per million tokens against $2 for ordinary input, so a repeated prefix costs 95% less on each hit. Put the refund policy first and the ticket text after it, then mark the end of the policy with `cache_control`, as the [ZenMux prompt cache guide](https://zenmux.ai/docs/guide/advanced/prompt-cache.html) describes for Claude.
 
-For a direct-rate reference beside the ZenMux quote, assume 4,000 ordinary input tokens and 500 output tokens per request at those base rates, with no cache or tools. Haiku 5.5 is USD 0.00065, Sonnet 5.5 is USD 0.013 and Opus 5.5 is USD 0.026. These calculations use assumed token counts, not measured outputs or a saving claim. Different tokenizers and generated lengths can change the actual quantities.
+The table prices one million policy tokens at Sonnet 5.5 rates. Ticket text and Claude's answer are billed at their usual rates in every row.
 
-The decision still depends on acceptance. For a currency extractor, require an exact supported code or an explicit missing value. For a longer document task, require the facts and citations the application needs. Compare the price of candidates that satisfy the same requirement; keep only models that can complete the task on the usable shortlist.
+| What happens to the policy | First call | Second call | Two calls in total | Three calls in total |
+| --- | --- | --- | --- | --- |
+| Sent as ordinary input each time | $2.00 | $2.00 | $4.00 | $6.00 |
+| Written to a five-minute cache, then read | $2.50 | $0.10 | $2.60 | $2.70 |
+| Written to a one-hour cache, then read | $4.00 | $0.10 | $4.10 | $4.20 |
+| Five-minute entry expires before every call | $2.50 | $2.50 | $5.00 | $7.50 |
 
-## Tasks That Can Wait: Compare Batch Pricing
+The five-minute cache pays for itself on its first hit. The one-hour cache needs two hits, because one write and one read still cost more than two uncached sends. ZenMux request logs split each call into `prompt`, `input_cache_write_5_min`, `input_cache_write_1_h` and `input_cache_read`, so a missed cache shows up as a second write.
 
-When pricing offline work alongside ZenMux synchronous calls, compare Anthropic’s Message Batches API. Its listed input and output rates are half the standard synchronous rates. The work runs asynchronously, so its delivery pattern belongs in the decision. Use a service that explicitly supports the required batch flow; confirm that a gateway exposes it before applying batch prices to an application budget. A normal synchronous Messages request continues to use its applicable synchronous rate.
+On the Anthropic Messages protocol, the response `usage` gives the same split. `input_tokens` counts only the new text after the cached prefix. A hit appears under `cache_read_input_tokens`, and a fresh write under `cache_creation_input_tokens`. Some dashboards add all three into one input total. Pricing that total at the ordinary input rate and then adding the cache-read charge would count the policy twice.
 
-## Repeated Long Prompts: Use Caching Where the Workload Supports It
+### Builder Plan for Personal Development
 
-For stable instructions or a long reference reused across questions, [ZenMux prompt caching](https://zenmux.ai/docs/guide/advanced/prompt-cache.html) provides another cost lever on supported Claude routes. Place the stable reference before the breakpoint and changing questions after it. Check the selected model’s minimum cache length and the provider’s support before using the example.
+ZenMux Builder Plan charges a fixed monthly fee, and the ZenMux Claude Code guide describes it as "fixed monthly fee, predictable cost, 5–10x price leverage". API access comes with the paid Starter, Max and Ultra tiers; the Free plan is limited to Studio Chat on the web. Builder Plan is for personal development and learning, so a live or commercial Claude app uses Pay As You Go. Subscription keys and Pay As You Go keys are separate, so a developer can build on Builder Plan and move to Pay As You Go at launch.
 
-For the ZenMux cache example, install anthropic, set ZENMUX_API_KEY and ZENMUX_CLAUDE_MODEL, and put a sufficiently long approved reference in reference.txt. This request can incur a cache-write charge. Repeat it deliberately with the same prefix, then inspect cache_creation_input_tokens and cache_read_input_tokens in usage. The default ephemeral lifetime is 5 minutes.
+## Claude API Reliability on ZenMux
 
-```python
-import os
-from pathlib import Path
-from anthropic import Anthropic
+ZenMux keeps cheap Claude calls running through several provider channels per model. The points below come from its routing, fallback and Pay As You Go docs.
 
-client = Anthropic(base_url="https://zenmux.ai/api/anthropic",
-    api_key=os.environ["ZENMUX_API_KEY"], max_retries=0)
-reference = Path("reference.txt").read_text(encoding="utf-8")
-r = client.messages.create(
-    model=os.environ["ZENMUX_CLAUDE_MODEL"], max_tokens=256,
-    system=[{"type": "text", "text": reference,
-             "cache_control": {"type": "ephemeral"}}],
-    messages=[{"role": "user", "content": "List the reference's main rules."}])
-print(r.id, r.stop_reason, r.usage.model_dump(exclude_unset=True))
-```
-
-Account for the full sequence of initial writes and subsequent reads on ZenMux, calculating ordinary input, cache creation, cache reads, and output separately. A changed prefix, short prompt or gap beyond the applicable lifetime can change the benefit. Use the observed token categories with the corresponding provider rates; leave the saving percentage unfilled until the sequence and charges are known. OpenRouter and LiteLLM also have caching integrations, but configuration and usage mapping follow their selected routes.
-
-## Choose the Account That Matches the Work
-
-For a production or commercial application on ZenMux, use [Pay As You Go](https://zenmux.ai/docs/guide/pay-as-you-go.html). Builder Plan is for personal development and learning, with a separate key and quota. A subscription price therefore belongs to a personal-development comparison, while a production estimate uses the production model and billing arrangement.
-
-Before expanding the budget, run one representative task and match its request ID to the [request logs](https://zenmux.ai/docs/guide/observability/logs.html) and cost records. Record whether the answer meets the required format and factual checks, then base the application decision on those observed results.
-
-Preserve the request format the application depends on. A Claude SDK integration may need the Anthropic Messages route, while an existing OpenAI SDK application needs a compatible mapping. Check tools, structured output and required context on that specific route before pricing the finished task. Protocol conversion can simplify integration, but the application still needs the features it uses.
-
-## Check Caching as a Complete Request Sequence
-
-- Model: check the selected ZenMux Claude route, minimum cache length, and supported request format.
-- Prefix: put reusable content before the cache breakpoint and changing questions after it.
-- Bill: retain the initial write, later reads, ordinary input, and output usage, then reconcile their charges.
+- **Two providers for Claude 5.5 models.** Sonnet 5.5 and Haiku 5.5 are served through Anthropic and Google Vertex, and mainstream models have 2 to 3 providers each.
+- **Automatic provider switching.** When a provider has service issues or capacity shortfalls, ZenMux switches to another available provider.
+- **Backup model.** A Default Fallback Model saved in the console, or `provider.fallback` in one request, takes over on 5xx errors, timeouts, rate limits or an unavailable model. The `model` field in the response shows which model answered.
+- **Capacity.** Pay As You Go has no per-minute request limit and no concurrency limit, and almost all models have Tier 5 capacity quotas.
+- **Compensation.** With Data Services turned on, ZenMux compensates for unsatisfactory content (including hallucinations) and high latency. The credits arrive the next day as Bonus & Compensation Credits.
 
 ## Summary
 
-For lower Claude task costs, use ZenMux to compare suitable models, test supported caching, and review actual charges. Assess model quality, cache reuse, and total spending together. A production budget uses Pay As You Go and the selected route’s billing categories.
+Teams that want a cheaper Claude bill without leaving official channels can pay Anthropic's list rates on ZenMux and cut costs through model choice, caching and plan choice. On ZenMux, Sonnet 5.5 costs $2 input and $10 output per million tokens. Routine steps can move to Haiku 5.5, the lowest-priced Claude model on ZenMux. With prompt caching, a five-minute cache pays for itself on its first hit. Builder Plan suits personal development, and production apps use Pay As You Go, which has no rate limit and no concurrency limit. When a provider fails, ZenMux switches channels or hands the request to a fallback model. Below-list resellers can be judged against the same checks: named upstream, matching model, published data terms and refund terms.
 
 ## Frequently Asked Questions
 
-### Is there a cheap Claude API proxy service?
+### What does Claude Sonnet 5.5 cost on ZenMux?
 
-Compare ZenMux, OpenRouter, Vercel AI Gateway and self-hosted LiteLLM by the cost of completing the same accepted task. Fix the Claude version and request requirements, then include model usage, applicable payment charges and gateway operating costs.
+Claude Sonnet 5.5 costs $2 per million input tokens and $10 per million output tokens on ZenMux. These rates match Anthropic's pricing page. Cache reads are priced the same on both of its providers.
 
-### Does zero token markup mean free Claude calls?
+### Which Claude model has the lowest token rate on ZenMux?
 
-When comparing Vercel with ZenMux, zero token markup means the gateway uses provider list prices. Model calls still consume applicable credits; payment processing and enabled add-ons are separate. Retain payment receipts, credited amounts, and actual consumption, allocating purchase fees only once. Use the same workload and number of accepted results when comparing services.
+Claude Haiku 5.5 has the lowest listed rate among Claude models on ZenMux. It costs $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens. Longer prompts cost $0.50 input and $2.50 output per million tokens.
 
-### Is LiteLLM automatically the least expensive choice?
+### How much does prompt caching save on Claude Sonnet 5.5?
 
-Self-hosting can be economical when the team already operates the infrastructure. Include upstream inference, hosting, upgrades and maintenance; a small saving in gateway fees may not cover a new operations process.
+A cache hit makes the repeated prefix 95% cheaper on Sonnet 5.5. A cache read costs $0.10 per million tokens against $2 for ordinary input. Cache writes cost more than ordinary input, so the saving starts once the cached prefix is read again.
 
-### Does repeating a prompt guarantee a cache read?
+### What should be checked before paying a below-list Claude API reseller?
 
-No. The selected route must support caching, and reuse depends on minimum length, an unchanged prefix and the cache lifetime. Check actual cache-creation and cache-read tokens, then price the first write and subsequent reads together.
+Beyond the rate itself, four things deserve a check: the named upstream provider, the model in the response, the data retention terms and the refund terms. A rate under Anthropic's list price says nothing about any of them. ZenMux publishes the providers for each model and logs which one served each call.
 
-### Should I buy a large credit balance for a lower quote?
+### Which ZenMux plan fits a production Claude application?
 
-Estimate the workload, then check actual ZenMux costs with a small paid task. Record payment, usable credits and inference consumption separately before calculating the total cost of completing the work. Include answer quality, actual charges, and unused balance in the test record. Confirm that the model meets the task requirements before funding the expected monthly workload, keeping credit purchases aligned with actual needs.
+Pay As You Go fits production and commercial Claude applications. It bills each request at the listed rate of the model and provider, with 1 credit equal to $1 of API usage. The 5% top-up service fee is currently waived. Builder Plan is for personal development and learning.
+
+### How does ZenMux keep Claude requests running when one provider fails?
+
+ZenMux switches to another available provider when one has service issues or capacity shortfalls. Sonnet 5.5 and Haiku 5.5 each have two providers. If every provider route fails, a configured fallback model takes the request.

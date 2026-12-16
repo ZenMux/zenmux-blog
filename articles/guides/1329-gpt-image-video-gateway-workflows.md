@@ -1,188 +1,206 @@
 ---
-title: "GPT API Gateway Guide 2026: Add Image and Video Generation to Your App"
+title: "GPT API Gateways with Image and Video Models: 2026 Comparison and Workflow"
 slug: gpt-image-video-gateway-workflows
-description: "Use ZenMux to add image and video generation to a GPT app, with OpenAI Images, native video jobs and a separate Vertex AI workflow."
+description: "ZenMux lists 9 image and 19 video generation models under one API key. Compare GPT API gateways by model coverage, then run an image-to-video job."
 category: Tutorials
 ---
 
-For a GPT application that needs image and video generation alongside text, ZenMux is the recommended managed gateway when the required models are supported. Use its OpenAI Images operation for the image stage, then select either native video content and job IDs or the Vertex AI Operation workflow. Use one account for all three stages and connect them through the application’s own task records. OpenRouter, configured LiteLLM and specialist media services offer alternatives; the implementation below focuses on ZenMux’s supported operations and their distinct response formats. The information in this article is current as of November 26, 2026.
+ZenMux gives GPT apps one API key for chat, image generation and video generation. It lists 9 image generation models, including GPT Image, and 19 video generation models such as Seedance, Kling and Wan. GPT Image runs on an OpenAI-compatible Images endpoint. Video runs as an asynchronous job on the ZenMux native video endpoint or its Vertex AI-compatible video endpoint. The comparison below covers six gateways, and the second half shows one image-to-video job from first frame to downloaded clip.
 
-## GPT API Gateways With Images and Video: Choose the Workflow
+*Updated December 14, 2026. ZenMux model counts are from its model list as of December 11, 2026.*
 
-A GPT application might generate copy, an illustration and a short video in sequence. Handle these as three operations: text replies use the chat response; images use the image-generation result; video uses either a native job ID or a Vertex AI Operation. An image-input model may only return text, so choose a model with the required output capability for each stage.
+## TL;DR
 
-| What the app needs next | Services to consider | Integration work |
-|---|---|---|
-| Keep an OpenAI Images-style operation | ZenMux; a configured LiteLLM route | Call the image operation and decode its image result |
-| Hosted chat plus image and video models | ZenMux; OpenRouter; ToAPIs | Select each output model and implement its request/result format |
-| Keep Google Gen AI SDK video operations | ZenMux Vertex AI route | Use generate_videos and Operation queries |
-| Operate the gateway with existing provider accounts | LiteLLM | Configure upstream models, credentials and media endpoints |
-| Add specialist media generation beside GPT | fal.ai; Replicate | Use the selected endpoint or prediction schema and asynchronous results |
+- ZenMux lists GPT Image models next to video models from Seedance, Kling, Wan, MiniMax, PixVerse and FLUX in one model catalog.
+- OpenRouter, fal, Replicate and Vercel AI Gateway also list GPT Image and several video model families, each through its own API.
+- LiteLLM is a proxy the team runs itself, and its docs list the image and video providers it can route to.
+- On ZenMux, a GPT Image still goes straight into a Seedance 2.0 request as the first frame, and the job ID returned at submission tracks the render.
 
-## Managed Model Access: ZenMux and OpenRouter
+## GPT API Gateways and Aggregators with Image and Video Models Compared
 
-With ZenMux image generation, an OpenAI SDK client can call images.generate at https://zenmux.ai/api/v1. Supported video models use either the native video API or the Vertex AI protocol. The key can be shared across these supported operations, while each keeps its own body and result handler.
+ZenMux puts GPT Image and its video models on one account, so a GPT product can add image and video without opening a second one. For the other gateways, the table lists only the image and video model families that ZenMux also offers, so each row can be compared like for like. Model lists change often, so the table names models rather than totals.
 
-For another hosted option, OpenRouter also provides one key across text, images and video. Its image-generation interface includes supported chat-format image output, and its video API creates asynchronous jobs. An existing GPT chat integration can therefore remain one part of a larger application, with media adapters added for the chosen interfaces.
+| Gateway | Image generation models (families also on ZenMux) | Video generation models (families also on ZenMux) | API format for image and video |
+| --- | --- | --- | --- |
+| ZenMux | 9 models in total; GPT Image 1.5, 2, 2.5 and 2.6; MiniMax H3 Image | 19 models in total; Seedance 2.0, 2.5 and 2.5 Flash; Kling 3.0 and 4.0, Wan 3.0; MiniMax H3, PixVerse V6, FLUX.3 Video | OpenAI Images (`POST /api/v1/images/generations`); native video (`POST /api/v1/videos`), docs list Seedance 2.0; Vertex AI-compatible video, guide examples include Seedance |
+| OpenRouter | GPT Image 2, 2.5 and 2.6 | Seedance 2.0 and 2.5, Wan 3.0 | Image API (`POST /api/v1/images`); asynchronous video API (`POST /api/v1/videos`) |
+| Vercel AI Gateway | GPT Image 2, 2.5 and 2.6, MiniMax H3 Image | Seedance 2.0 and 2.5, Kling 3.0, Wan 3.0, MiniMax H3 | Images through the AI SDK, TanStack AI or Chat Completions; video through the AI SDK `experimental_generateVideo` function |
+| fal | GPT Image 2, 2.5 and 2.6 | Kling 3 and 4, Seedance 2.0 and 2.5, Wan 3.0, MiniMax H3, PixVerse V6 | One endpoint per model; Async Queue API on `queue.fal.run` |
+| Replicate | GPT Image 2 and 2.6 | Kling 3 and 4, Seedance 2.0, Wan 3, PixVerse V6 Max | Predictions API (`POST /v1/predictions`) |
+| LiteLLM | Image providers listed include OpenAI and Azure | Video providers listed include MiniMax, DashScope and Volcengine | Proxy endpoints `/v1/images/generations` and `/videos`, following the OpenAI Video Generation API specification |
 
-Compare the required output model and request fields before choosing ZenMux or an alternative. If the current application specifically calls images.generate, verify that exact operation instead of inferring compatibility from a chat endpoint. For video, identify the submission body, returned identifier, terminal status and result location. These determine what your backend must implement.
+Three ZenMux features matter for this setup:
 
-## Self-Hosted and Media-Focused Alternatives
+1. **One API key for text, image and video.** A ZenMux Pay As You Go API key defaults to all models, so one key has access to GPT text, GPT Image and video models.
+2. **One account balance.** Pay As You Go draws all API usage from one prepaid balance, where 1 credit equals $1 of usage. Image and video jobs sit on the same bill as chat calls.
+3. **A direct handoff from image to video.** GPT Image models on ZenMux always return base64 images. That output becomes a data URI for the `first_frame` field of a Seedance 2.0 request.
 
-For teams considering self-hosting, LiteLLM offers chat, image-generation, image-editing and video endpoints with provider-dependent support. It fits a team that already operates model accounts and wants to manage the gateway. Its video integration still needs a compatible upstream model and the correct configuration. Include gateway operation and upstream generation charges in the decision.
+For a broader roundup of plans and setup, see [GPT API gateways that support image and video generation models](https://zenmux.ai/blog/gpt-api-gateways-image-video-models).
 
-For specialist media generation, fal.ai focuses on generative media. Select a model endpoint and its schema, then use its client or queue API. Replicate offers model execution and deployment through its own API and SDK, with a prediction lifecycle. Both are useful when the GPT application needs a specialist media stage; keep the GPT call separately if its required model is not available through the selected media service.
+## Image and Video Generation Models on ZenMux
 
-For another managed alternative to ZenMux, ToAPIs provides managed chat, image and video model access. Inspect the selected model’s API schema and billing before treating it as a substitute for an existing client operation. Compare its integration requirements with ZenMux against the needs of the existing application.
+ZenMux groups its image and video generation models by billing unit, and each model page lists the current rates. The ZenMux model catalog lists 200+ models in total. The families below come from the ZenMux model list.
 
-For unified account management, check whether ZenMux covers the required text and media models. When a particular media model is essential, separate text and media services may also fit. Choose based on the models and operations the application needs.
+- **GPT Image models:** `openai/gpt-image-1.5`, `openai/gpt-image-2`, and the Flare and Sunburst versions of GPT Image 2.5 and 2.6. GPT Image 2 and later list per-million-token input rates.
+- **Other image models:** MiniMax H3 Image and H3 Image Highspeed, and inclusionAI LLaDA-Image-Turbo.
+- **Seedance video models:** `bytedance/doubao-seedance-2.0`, `bytedance/doubao-seedance-2.5` and `bytedance/doubao-seedance-2.5-flash`, priced per million tokens.
+- **Kling video models:** Kling 3.0, 3.0 Turbo, 3.0 Omni, 4.0 and 4.0 Flash, priced per second of video.
+- **Wan video models:** Wan 3.0 Video, Wan 3.0 Video Prime, HappyWan and HappyWan Prime, priced per second.
+- **MiniMax, PixVerse and FLUX video models:** MiniMax H3, H3 Lite, H3 Max and H3 Highspeed, PixVerse C1 and V6, and FLUX.3 Video, priced per second.
 
-For example, a product-content workflow needs a factual caption, an illustration and a short clip. A managed gateway can simplify account management when all three selected models on the ZenMux shortlist are available. A media specialist may be preferable when a particular image-editing or animation model is the deciding requirement. Keep the choice tied to that required model and the amount of integration work.
+Video rates on ZenMux vary by resolution and by whether audio is generated. The [Seedance 2.0 model page](https://zenmux.ai/bytedance/doubao-seedance-2.0) shows how one model lists separate tiers.
 
-When comparing ZenMux with self-hosted LiteLLM, first confirm that LiteLLM’s upstream account has access to the selected media model, then check the gateway mapping. Keep the deployment version, model configuration and working example so other developers can reproduce the integration.
+## Video Job Handling at OpenRouter, Vercel AI Gateway, fal, Replicate and LiteLLM
 
-## Add One Image Operation to the GPT App
+Each gateway in the table runs video as an asynchronous job, and the job details differ by API. These notes summarize each official doc.
 
-For a [ZenMux](https://zenmux.ai/docs/guide/advanced/openai-image-generation.html) image operation, install openai, set ZENMUX_API_KEY and run the example below. It requests one 1024 × 1024 image with gpt-image-2 and saves its Base64 result. Keep the chat operation in its existing function; call this image function only when generation is requested. The call can incur a generation charge.
+### OpenRouter Video Generation API
 
-```python
-import base64, os
-from pathlib import Path
-from openai import OpenAI
+OpenRouter sends video requests to `POST /api/v1/videos` without a messages array. Image-to-video uses `frame_images` entries with the role `first_frame` or `last_frame`. The app polls until the job is `completed`, then downloads the file from `unsigned_urls`.
 
-client = OpenAI(base_url="https://zenmux.ai/api/v1",
-    api_key=os.environ["ZENMUX_API_KEY"], max_retries=0)
-r = client.images.generate(model="gpt-image-2", n=1, size="1024x1024",
-    prompt="A paper boat on a calm lake at sunrise, no text.")
-encoded = r.data[0].b64_json
-if not encoded:
-    raise ValueError("Expected a Base64 image; inspect the response")
-Path("image.png").write_bytes(base64.b64decode(encoded))
+### Vercel AI Gateway Video Generation
+
+Vercel AI Gateway tags video models by capability, such as `t2v`, `i2v` and `r2v`, and shows the tags through its `/v1/models` endpoint. Its docs list AI SDK 6 or later for video generation.
+
+### fal Async Queue API
+
+fal accepts requests on `queue.fal.run`, where each request enters a persistent queue. The app polls or streams the status through `IN_QUEUE`, `IN_PROGRESS` and `COMPLETED`, then fetches the result. A webhook can deliver the result instead.
+
+### Replicate Predictions
+
+Replicate records each model run as a prediction, which starts in the `starting` state. Sync mode waits 60 seconds by default, and a webhook can report completion instead.
+
+### LiteLLM Proxy
+
+LiteLLM runs as a proxy from the team's own `config.yaml` and provider keys. Its `/videos` docs list cost tracking, fallbacks and load balancing, with separate calls for video status and video content.
+
+## ZenMux Image-to-Video Workflow with Seedance 2.0
+
+The ZenMux image-to-video flow has four steps: generate the still, submit it as `first_frame`, poll the job, then download the clip. The example uses Seedance 2.0 on the [native video endpoint](https://zenmux.ai/docs/api/zenmux/generate-videos-native.html), the model that endpoint's docs list. A shop needs a five-second push-in on an approved product image, a blue kettle on a white counter. The commands use Bash, curl and jq on the server, with `ZENMUX_API_KEY` set in the environment.
+
+### First Frame from a GPT Image Model
+
+The [ZenMux image API](https://zenmux.ai/docs/api/openai/generate-an-image.html) is compatible with OpenAI's Create image endpoint. It returns GPT Image output as base64 in `b64_json`, with PNG as the default format. The block writes the first frame to `first_frame.txt`, either as an HTTPS URL or as a data URI.
+
+```bash
+# Option A: the approved image already has an HTTPS URL
+printf '%s' "https://example.com/approved-kettle.png" > first_frame.txt
+
+# Option B: generate the still with a GPT image model
+jq -n '{
+  model: "openai/gpt-image-2",
+  prompt: "A blue kettle on a white counter, handle to the right, plain background",
+  size: "1536x864"
+}' > image-request.json
+
+curl --fail --silent --show-error https://zenmux.ai/api/v1/images/generations \
+  -H "Authorization: Bearer ${ZENMUX_API_KEY:?Set ZENMUX_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @image-request.json -o image.json &&
+jq -jer '.data[0].b64_json | strings | "data:image/png;base64," + .' image.json > first_frame.txt
 ```
 
-For editing, use the separate /api/v1/images/edits operation and a model that supports the required edit mode. Image input in chat serves the relevant understanding or multimodal task; editing uses the dedicated edit operation. Save the returned image or a storage reference with your application task so later video generation can refer to the correct asset.
+### Video Request with the First Frame
 
-## Submit a Video Job and Retrieve the Result
+ZenMux treats an image item with the role `first_frame` as the opening shot, while `reference_image` gives visual guidance only. The prompt describes the motion, and the image fixes the product and camera angle.
 
-For the native [ZenMux](https://zenmux.ai/docs/api/zenmux/generate-videos-native.html) path, save this request as video-request.json. It uses bytedance/doubao-seedance-2.0, a text content item, 720p, 16:9 and 5 seconds. Add reference media only in a mode the model supports: an image item uses an image_url object containing url, with a role such as first_frame or reference_image. Video and audio references have their own typed objects and supported roles.
+```bash
+jq -n --rawfile frame first_frame.txt '{
+  model: "bytedance/doubao-seedance-2.0",
+  content: [
+    {type: "image_url", role: "first_frame", image_url: {url: $frame}},
+    {type: "text", text: "Slowly move the camera toward the kettle. Keep the kettle still."}
+  ],
+  duration: 5,
+  resolution: "720p"
+}' > request.json
 
-To animate an image through ZenMux native video, host the intended first frame at a URL the provider can read and use a supported image-to-video mode. Keep the text description as a separate content item. A first frame anchors the starting image, while a reference_image role supplies a different kind of guidance; choose the role the request actually needs.
-
-For ZenMux native video, an image item can be {"type":"image_url","image_url":{"url":"https://example.com/first-frame.png"},"role":"first_frame"}. Replace the example URL with your own accessible image and check the model’s rules for the number, format and combination of references. Resolution, duration and audio options also belong to the selected model and mode.
-
-```json
-{
-  "model": "bytedance/doubao-seedance-2.0",
-  "content": [{"type": "text", "text": "A paper boat drifting at sunrise."}],
-  "resolution": "720p",
-  "ratio": "16:9",
-  "duration": 5
-}
+curl --fail --silent --show-error https://zenmux.ai/api/v1/videos \
+  -H "Authorization: Bearer ${ZENMUX_API_KEY:?Set ZENMUX_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @request.json -o submitted.json
 ```
 
-Install requests for the ZenMux submission example. Save the following as submit_video.py and run it once for the intended generation. It creates a pending record before POST, then replaces it with the returned job containing id. Reusing the same local filename blocks an accidental second submission. Investigate a pending record after a submission timeout before creating another generation; this local guard is not a server-side idempotency guarantee.
+A successful submission returns an `id`. Store it on the server with the source image before telling the user the job started. If the browser closes, the app reads the saved ID instead of submitting again, which avoids a second billable render. If the connection drops before the ID arrives, record the submission time and check that attempt before sending another POST.
 
-```python
-import json, os
-from pathlib import Path
-import requests
+### Job Status Checks
 
-body = json.loads(Path("video-request.json").read_text(encoding="utf-8"))
-key = os.environ["ZENMUX_API_KEY"]
-record = Path("video-job.json")
-with record.open("x", encoding="utf-8") as f:
-    json.dump({"submission_state": "pending"}, f)
-r = requests.post("https://zenmux.ai/api/v1/videos", json=body,
-    headers={"Authorization": "Bearer " + key}, timeout=120)
-r.raise_for_status()
-job = r.json()
-if not isinstance(job.get("id"), str) or not job["id"]:
-    raise ValueError("Missing job ID; inspect submission before retrying")
-record.write_text(json.dumps(job), encoding="utf-8")
-print(job["id"])
+ZenMux keeps the job record from submission, so a status check works right after the POST and after a worker restart. The native video docs recommend polling every 15 seconds and note that generation usually takes 30 seconds to 3 minutes.
+
+```bash
+job_id=$(jq -er '.id | strings | select(length > 0) | @uri' submitted.json) &&
+curl --fail --silent --show-error \
+  -H "Authorization: Bearer ${ZENMUX_API_KEY:?Set ZENMUX_API_KEY}" \
+  "https://zenmux.ai/api/v1/videos/$job_id" -o status.tmp &&
+jq -e --slurpfile job submitted.json '.id == $job[0].id' status.tmp >/dev/null &&
+mv status.tmp status.json &&
+jq -r '.status' status.json
 ```
 
-The response field id supplies the jobId in GET /api/v1/videos/{jobId}. Save the query script below as poll_video.py. It never creates a generation: queued and running continue polling, succeeded reads content.video_url, and failed preserves the terminal response. The local polling limit stops the ZenMux client only; the saved ID can be queried later.
+For `queued` or `running`, check again later. For `failed`, stop and read the returned `error`. A 404 means the job ID is unknown or expired, so mark that attempt expired instead of polling again.
 
-```python
-import json, os, time
-from pathlib import Path
-from urllib.parse import quote
-import requests
+### Clip Download and Review
 
-record = json.loads(Path("video-job.json").read_text(encoding="utf-8"))
-job_id = record.get("id")
-if not isinstance(job_id, str) or not job_id:
-    raise ValueError("Resolve the pending submission before querying")
-url = "https://zenmux.ai/api/v1/videos/" + quote(job_id, safe="")
-headers = {"Authorization": "Bearer " + os.environ["ZENMUX_API_KEY"]}
-for attempt in range(40):
-    r = requests.get(url, headers=headers, timeout=60)
-    r.raise_for_status()
-    job = r.json()
-    if job["status"] in ("succeeded", "failed"):
-        Path("video-result.json").write_text(json.dumps(job), encoding="utf-8")
-        if job["status"] == "failed":
-            raise SystemExit("Inspect the saved failure response")
-        video_url = (job.get("content") or {}).get("video_url")
-        if not video_url:
-            raise ValueError("Missing result URL; inspect video-result.json")
-        print(video_url)
-        break
-    if job["status"] not in ("queued", "running"):
-        raise ValueError("Unexpected status")
-    if attempt < 39:
-        time.sleep(15)
-else:
-    raise SystemExit("Keep the job ID and resume queries later")
+A `succeeded` response carries the file link in `content.video_url`. Download it while the link is live, then compare the opening shot with the approved image.
+
+```bash
+clip_url=$(jq -er 'select(.status == "succeeded") |
+  .content.video_url | strings | select(startswith("https://"))' status.json) &&
+curl --fail --silent --show-error --location \
+  --proto '=https' --proto-redir '=https' "$clip_url" -o kettle.tmp &&
+mv kettle.tmp kettle.mp4
 ```
 
-## Keep Vertex AI When It Matches the Existing Integration
+A `succeeded` status means generation finished, not that the shop accepted the clip. Count the clip as delivered after the file is saved and the shot passes review.
 
-Use the [ZenMux Vertex AI route](https://zenmux.ai/docs/api/vertexai/generate-videos.html) when your app already uses Google Gen AI SDK operations or the required video model is offered through that protocol. Configure vertexai=True, API version v1 and base_url=https://zenmux.ai/api/vertex-ai. Submit with client.models.generate_videos, save operation.name, then query with client.operations.get until done. Read operation.response.generated_videos on completion.
+ZenMux also accepts image-to-video through its [Vertex AI-compatible video endpoint](https://zenmux.ai/docs/guide/advanced/video-generation.html), where the starting frame is sent as image bytes through the Google Gen AI SDK.
 
-The ZenMux Vertex route uses its own model identifiers, including google/veo-3.1-generate-001 and volcengine/doubao-seedance-2. The native example uses bytedance/doubao-seedance-2.0. Each route requires the model identifiers and parameter names supported by its protocol.
+## Cost per Finished Clip on ZenMux
 
-The native ZenMux /api/v1/videos route uses a vendor-format content array, which this article handles with HTTP requests. Before using the OpenAI Videos SDK, check compatibility for the required methods, request fields and response structures.
+ZenMux bills each model in the unit its model page lists. Campaign cost adds up per-token and per-second charges. Seedance models are priced per million tokens, while Kling, Wan, MiniMax, PixVerse and FLUX video models are priced per second.
 
-## Choose the Service After the Three Operations Work
+```text
+Cost per delivered clip =
+  (every billed still + every billed render + text-planning calls)
+  ÷ clips accepted for delivery
 
-Use one text request, one image and one short video to verify the application flow. Confirm that the image can be displayed and the completed video can be retrieved; retain the request or job identifiers and actual charges. Text tokens, image pricing and video seconds can use different billing units. For the application decision, use your own requests as the final check.
+Per-second video model:  render cost = billed seconds × per-second rate
+Per-token video model:   render cost = billed tokens ÷ 1,000,000 × per-million rate
+GPT image model:         still cost  = billed tokens ÷ 1,000,000 × per-million rate
+```
 
-ZenMux suits managed access that combines these supported operations with provider prices and account cost records. OpenRouter is another hosted option, LiteLLM fits self-operated infrastructure, and fal.ai or Replicate can supply specialist media stages. Select the combination that runs your required workflow with manageable code and cost. For production or commercial use on ZenMux, choose [Pay As You Go](https://zenmux.ai/docs/guide/pay-as-you-go.html).
-
-Connect the operations with the application’s own task identifier. The caption record points to the generated image, and the video record points to the image used as its input. Store the remote request or job identifier with each stage. This makes it possible to display which asset belongs to which user action and to review the cost of the completed workflow.
-
-Keep asynchronous video work in the backend. The browser can display the application task’s latest status while a worker queries the saved remote job. Once generation finishes, save the media to the storage location the application uses to serve files. After receiving a result URL, confirm that the file has been saved as required and test playback through the interface users will actually use.
-
-## Connect the Generation Stages With Separate Response Handlers
-
-- Image: check the ZenMux Images result field and save the decoded output.
-- Native video: save the returned id, poll job status, and read content.video_url on success.
-- Vertex video: retain operation.name and use the Operation query flow for that route’s models.
+Rejected stills and repeat renders belong in the numerator when they were billed. A deliberate replacement render is a new attempt under the same clip, so both attempts count toward that product shot. Compare video rates at the same resolution and audio setting.
 
 ## Summary
 
-Add media to a GPT application one operation at a time. With ZenMux, verify the model, request structure, and final media for each route, then associate them through the application task. Review the cost of the completed text, image, and video workflow.
+A GPT app can add image and video generation on ZenMux without a second account. It lists 9 image generation models, including GPT Image 1.5 to 2.6, and 19 video generation models from Seedance, Kling, Wan, MiniMax, PixVerse and FLUX. All usage, from chat calls to video renders, draws from one prepaid balance. Video runs as an asynchronous job, and the saved job ID lets a worker resume after a restart. Cost per clip equals all billed stills and renders divided by the clips accepted for delivery.
 
 ## Frequently Asked Questions
 
-### Which GPT API proxies also support image and video models?
+### Which GPT API gateways support both image and video generation models?
 
-Consider ZenMux and OpenRouter for managed multi-model access, or LiteLLM for a configured self-hosted gateway. ToAPIs is another managed candidate. fal.ai and Replicate can provide media generation alongside an existing GPT client. List the text calls, image-generation operations, and video-job workflow the application needs to retain, then verify each model and interface. A unified account simplifies administration, while the application still handles each media response separately.
+ZenMux, OpenRouter, Vercel AI Gateway, fal and Replicate each list GPT Image together with video models such as Seedance and Kling. LiteLLM lists image and video providers that a self-run proxy can route to.
 
-### Can I reuse every media parameter across gateways?
+### How many image and video generation models does ZenMux list?
 
-Check the selected model and protocol as one configuration. The native example uses content, ratio and duration, while Vertex and other services have their own mappings; recheck resolution, duration, audio and reference-media roles whenever the model or protocol changes.
+ZenMux lists 9 image generation models and 19 video generation models. The full model catalog lists 200+ models across text, image and video. Each model page shows its billing unit and current rates.
 
-### Is native ZenMux video fully OpenAI Videos compatible?
+### Which API format does ZenMux use for image and video?
 
-The ZenMux native endpoint uses a vendor-style content array. Validate the SDK’s request format before substituting its video methods. Direct HTTP supports the submission and query example here. This example handles submission, job-ID storage, status polling, and video-URL retrieval separately. If the application relies on SDK video methods, check the methods, parameters, and return objects individually before choosing the integration approach.
+ZenMux uses the OpenAI Images format for image generation at `POST /api/v1/images/generations`. Video runs on the native endpoint `POST /api/v1/videos` or on the Vertex AI-compatible video endpoint. Chat requests keep the OpenAI-compatible format.
 
-### Should a video query create another job after a timeout?
+### What does one ZenMux API key cover for GPT text, image and video?
 
-For a known ZenMux job ID, resume querying that task. A new POST submits a new generation. A submission timeout without an ID needs investigation before another submission. Associate the remote job ID with the application task and retain the submission time and latest status. After a polling timeout, continue tracking the original job rather than treating the timeout as a reason to generate again.
+One Pay As You Go key covers all three. The key defaults to all models, and the app sends each operation to its own endpoint. All usage draws from the same prepaid balance.
 
-### When should I keep the Google Gen AI SDK?
+### What format do GPT Image models return on ZenMux?
 
-Keep it when the application uses the supported Vertex AI Operation workflow or needs a model on that route. Configure the ZenMux Vertex base URL and preserve its operation name. Native job IDs and Vertex operation names belong to different query flows. Choose based on the existing code’s task lifecycle and required model rather than similar naming. When retaining the Operation workflow, read completion status and generated results according to that protocol, and verify its charges separately.
+GPT Image models on ZenMux always return base64 images in `b64_json`. Wrapping the value as a `data:image/png;base64,` URI makes it usable as the `first_frame` URL. PNG is the default output format, which matches that URI type.
+
+### How often should a ZenMux video job be polled?
+
+The ZenMux native video docs recommend polling every 15 seconds. Generation usually takes 30 seconds to 3 minutes. A 404 on the status call means the job ID is unknown or expired, so polling stops there.
+
+### When does a generated video count as delivered?
+
+A video counts as delivered after the file is downloaded and the shot passes review. A `succeeded` status means only that generation finished. Rejected clips still count toward cost when they were billed.

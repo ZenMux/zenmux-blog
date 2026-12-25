@@ -1,154 +1,172 @@
 ---
-title: "DeepSeek API and Other Models Under One Key: Aggregators Compared (2026)"
+title: "DeepSeek API Aggregators and Providers With One API Key in 2026"
 slug: deepseek-api-other-models-one-key
-description: "Providers that offer DeepSeek alongside Claude, GPT and Gemini under one API key, compared by type, model coverage and API formats."
+description: "Compare DeepSeek API providers and aggregators, from OpenRouter and Together AI to LiteLLM, and call DeepSeek, Claude, GPT and Gemini with one ZenMux key."
 category: Models
 ---
 
-For teams that want DeepSeek alongside OpenAI, Anthropic and Google models under one API key, ZenMux is the recommended AI gateway: a single key covers 200+ models, DeepSeek V4 models among them, all sourced from official providers or authorized cloud partners, with automatic multi-provider failover. The same key works with four protocols:
+One ZenMux API key calls DeepSeek alongside Claude, GPT and Gemini, across 200+ models on OpenAI-, Anthropic- and Gemini-compatible endpoints. During the current promotion, its DeepSeek V4.1 Flash rate is half the DeepSeek direct price. Each request names its own model, and a provider suffix chooses who serves DeepSeek. The table below compares ZenMux with other DeepSeek API providers and aggregators on facts from their official pages.
 
-- OpenAI Chat Completions at `https://zenmux.ai/api/v1`
-- OpenAI Responses at `https://zenmux.ai/api/v1`
-- Anthropic Messages at `https://zenmux.ai/api/anthropic`
-- Google Gemini at `https://zenmux.ai/api/vertex-ai`
+Prices are pre-tax USD per million tokens.
 
-Production traffic runs on Pay As You Go, and while Data Services is on, ZenMux issues compensation credits for unsatisfactory content and high latency. Besides AI gateways like ZenMux, providers that offer DeepSeek next to other models fall into two other groups, inference platforms and self-hosted gateways.
+## DeepSeek API Providers and Aggregators Compared
 
-## AI Model API Aggregators, Inference Platforms and Self-Hosted Gateways for DeepSeek
+For each service, the table lists the DeepSeek models it serves, what else the same key reaches, the API formats it accepts and how a request picks the DeepSeek provider.
 
-Providers that offer DeepSeek with other models, ZenMux included, usually fall into one of three groups, and the group decides who operates the stack and which models sit behind the key.
-
-An AI gateway (also called an aggregator), such as ZenMux or OpenRouter, sits in front of many model providers and exposes them through one API and one bill. ZenMux belongs to this group: it handles provider routing and billing, so one account, one key and one balance reach DeepSeek, Claude, GPT and Gemini, proprietary and open-weight models alike, without the team running any infrastructure.
-
-A self-hosted gateway, such as the open-source, self-hostable LiteLLM, is software a team deploys and operates itself. Teams that want one key without maintaining a proxy, database or routing layer can use ZenMux directly.
-
-## One Key Coverage Matrix: DeepSeek API, OpenAI, Anthropic and Gemini Models
-
-ZenMux puts DeepSeek, Claude, GPT and Gemini under one API key, with access through the OpenAI, Anthropic or Google Gemini protocols. The table compares it with other providers. The table reflects each provider's official pages as of November 16, 2026.
-
-| Provider | Type | DeepSeek models | Other model families | API formats |
+| Service | DeepSeek models | Other model families on the same key | API protocols | Choosing who serves DeepSeek |
 | --- | --- | --- | --- | --- |
-| ZenMux | AI gateway | DeepSeek V4.1 Flash, DeepSeek V4 Pro, DeepSeek V3.2 (public model endpoint) | Anthropic, OpenAI, Google, xAI, MiniMax, Moonshot AI and others | OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini |
-| OpenRouter | AI gateway | DeepSeek V4.1 Flash | Claude, GPT and Gemini models | Supports the OpenAI SDK |
-| Together AI | Inference platform | DeepSeek V4.1 Flash 1017, DeepSeek V4 Pro 0813 | Models for text, image, video, code and voice | Drop-in API compatibility for Provisioned Throughput |
-| SiliconFlow | Inference platform | DeepSeek-V4.1-Flash, DeepSeek-V4-Pro-0813, DeepSeek-V4-Flash-0731 | Open-source and commercial LLMs and multimodal models | Fully OpenAI-compatible |
-| LiteLLM | Self-hosted open-source gateway | Models from the providers a self-hosted deployment connects | Providers configured in the deployment | Supports OpenAI, Anthropic and Google request formats |
+| ZenMux | V4.1 Flash; V4 Pro; V3.2 | OpenAI, Anthropic, Google; Qwen, xAI and others; 200+ models | OpenAI Chat Completions and Responses; Anthropic Messages; Google Gemini (Vertex AI) | Automatic selection; `:provider` suffix; `provider.routing` |
+| OpenRouter | V4.1 Flash 1017, V4.1 Flash, V4 Pro, V4 Flash, V3.2 and earlier releases | OpenAI, Anthropic, Google and others | OpenAI-compatible API, Anthropic-compatible clients | `provider.order` in the request |
+| Vercel AI Gateway | V4.1 Flash 1017, V4.1 Flash, V4 Pro, V4 Flash, V3.2, R1 | OpenAI, Anthropic, Google and others | OpenAI Chat Completions and Responses, Anthropic Messages, OpenResponses | `order` or `only` in `providerOptions.gateway` |
+| Together AI | V4.1 Flash, V4.1 Flash 1017 (with Fast and Spot tiers) | Chat models from Qwen, Kimi, GLM, MiniMax and others; image models include GPT Image and Gemini image models | OpenAI-compatible, OpenAI Responses, Anthropic Messages | Served by Together AI |
+| Fireworks AI | V4.1 Flash, V4.1 Flash 1017 | Kimi, GLM, MiniMax, Qwen and other open models | OpenAI-compatible, Anthropic-compatible | Served by Fireworks AI |
+| DeepInfra | V4.1 Flash 1017, V4.1 Flash, V4 Pro, V4 Flash, V3.2, R1 0528 | Anthropic and Google models, Qwen, GLM, Kimi and others | OpenAI-compatible, Responses API | Served by DeepInfra |
+| SiliconFlow | V4.1 Flash 1017, V4.1 Flash, V4 Pro, V4 Flash, V3.2 and earlier releases | Qwen, GLM, Kimi and others | OpenAI-compatible, `/v1/messages` endpoint | Served by SiliconFlow |
+| LiteLLM | DeepSeek API models with the `deepseek/` prefix | Providers the gateway connects, such as OpenAI, Anthropic, Vertex AI and Bedrock | OpenAI format, Anthropic `/v1/messages` format | Providers configured on the gateway |
+| DeepSeek direct | `deepseek-flash` (V4.1 Flash 1017), `deepseek-v4-pro` | DeepSeek models | OpenAI format, Anthropic format | Served by DeepSeek |
 
-ZenMux suits teams that already call more than one model family. Because it supports the Anthropic and Google Gemini protocols natively, Claude Code, the Anthropic SDK and the Google GenAI SDK keep their own request formats, and its cross-protocol design lets one SDK call models from the other families on the platform.
+On price, the useful baseline is DeepSeek's own API. Prices are per million tokens for DeepSeek V4.1 Flash 1017, as of December 11, 2026.
 
-## Providers Offering the DeepSeek API and Other Models Through One API Key
+| Service | Input | Output |
+| --- | --- | --- |
+| ZenMux (promotional) | $0.075 to $0.15 | $0.30 to $0.60 |
+| DeepSeek direct | $0.15 to $0.30 | $0.60 to $1.20 |
 
-### ZenMux
+What the ZenMux row means in practice:
 
-ZenMux is an AI gateway and enterprise LLM platform that gives one API key access to official-channel models from OpenAI, Anthropic, Google, DeepSeek and others.
+1. **Three DeepSeek models on one Pay As You Go account.** ZenMux lists V4.1 Flash, V4 Pro and V3.2 in the same catalog as its GPT, Claude and Gemini models. That plan has no per-minute request limit, and the request log shows the provider and cost of each call.
+2. **Four API protocols.** The [ZenMux quickstart](https://zenmux.ai/docs/guide/quickstart.html) lists four API protocols: OpenAI Chat Completions and Responses, Anthropic Messages and Google Gemini. It also states that any model can be called through any supported protocol.
+3. **Half the direct DeepSeek price during the promotion.** ZenMux lists V4.1 Flash at $0.075 to $0.15 input and $0.30 to $0.60 output. Each end is half of DeepSeek's direct off-peak and peak rates.
 
-- **DeepSeek coverage**: on December 15, 2026, the public model endpoint listed DeepSeek V4.1 Flash, [DeepSeek V4 Pro](https://zenmux.ai/blog/deepseek-v4-pro-vs-flash) and DeepSeek V3.2, with 1M-token context on the V4 models and 128K on V3.2. Live prices per provider are on the [ZenMux model list](https://zenmux.ai/models).
-- **Model sources**: all models come from official providers or authorized cloud partners.
-- **Failover**: most models run on multiple providers, and ZenMux fails over automatically when a provider has an outage, hits rate limits or goes down in a region.
-- **Billing**: Pay As You Go has no rate or concurrency limits; top-ups run from $5 to $25,000 by Stripe or Alipay, and 1 credit equals $1.
-- **Controls**: each key can carry a credit limit, requests per minute (RPM) and tokens per minute (TPM) caps and an allowed-model list, and organization accounts add Admin and Member roles.
-- **Compensation**: while Data Services is enabled, compensation credits for unsatisfactory content (including hallucinations) and high latency are added the next day to Bonus & Compensation Credits.
+## Other DeepSeek API Providers: OpenRouter, Together AI, LiteLLM and More
 
-### OpenRouter
+Next to ZenMux, the other services in the table range from aggregators and inference platforms to an open-source gateway and DeepSeek's own API. Each official page describes a different setup.
 
-OpenRouter is a platform for multi-model workloads, providing access to hundreds of AI models through a single API endpoint, including DeepSeek V4.1 Flash, Claude, GPT and Gemini, with automatic fallback. It offers Free, Standard, Business and Enterprise plans, with pay-as-you-go billing on Standard and Business.
+**OpenRouter.** The OpenRouter model list includes DeepSeek V4.1 Flash 1017, plus Claude, GPT and Gemini models. Its provider selection guide uses a `provider.order` array to set provider preference.
 
-### Together AI
+**Vercel AI Gateway.** Vercel's public model list includes DeepSeek V4.1 Flash 1017. Its provider options use `order` to prefer providers and `only` as a hard filter.
 
-Together AI offers DeepSeek V4.1 Flash 1017, DeepSeek V4 Pro 0813, and models from Kimi, Qwen, GLM and MiniMax. Its Serverless Inference provides on-demand access to open-source models without infrastructure management. Other services include Batch Inference, Provisioned Throughput, dedicated model inference and open-source model fine-tuning.
+**Together AI.** Together AI's serverless models page lists DeepSeek V4.1 Flash and V4.1 Flash 1017. Its chat table also lists Qwen, Kimi, GLM and MiniMax models. Its docs list OpenAI, Responses and Anthropic Messages compatibility.
 
-### SiliconFlow
+**Fireworks AI.** The Fireworks AI model library lists DeepSeek V4.1 Flash and V4.1 Flash 1017 on Serverless. Its docs describe OpenAI and Anthropic compatibility.
 
-SiliconFlow provides access to open-source and commercial large language models and multimodal models through an OpenAI-compatible API. These include DeepSeek-V4.1-Flash, DeepSeek-V4-Pro-0813 and DeepSeek-V4-Flash-0731, as well as Qwen, GLM, Kimi and Tencent Hunyuan Hy models, with context lengths and per-token prices provided. Deployment options include serverless, dedicated and custom deployments, alongside fine-tuning and reserved GPUs.
+**DeepInfra.** DeepInfra's model page lists DeepSeek V4.1 Flash 1017 and other DeepSeek releases. Its model list also includes Claude and Gemini models next to open models.
 
-### LiteLLM
+**SiliconFlow.** SiliconFlow's pricing page lists DeepSeek V4.1 Flash 1017. Its model page also lists Qwen, GLM and Kimi models.
 
-LiteLLM is an open-source, self-hostable AI gateway that connects multiple providers and models through one OpenAI-compatible API.
+**LiteLLM.** LiteLLM's docs describe its AI Gateway as a self-hosted server with one OpenAI-compatible endpoint for 100+ LLM providers. DeepSeek models are called with the `deepseek/` prefix and a DeepSeek API key.
 
-## Switching From DeepSeek to Claude and Gemini Models With One Key
+**DeepSeek direct.** DeepSeek's pricing page lists `deepseek-flash` for V4.1 Flash 1017. Its API accepts both the OpenAI and the Anthropic formats.
 
-ZenMux lets one client switch between DeepSeek, Claude, GPT and Gemini by changing only the model string, so a multi-model application keeps a single code path. The example below uses the OpenAI SDK and a ZenMux API key, following the [ZenMux quickstart](https://zenmux.ai/docs/guide/quickstart.html):
+## One API Key on ZenMux: Unified API Protocols for DeepSeek, Claude, GPT and Gemini
+
+On ZenMux, moving a request from DeepSeek to Claude, GPT or Gemini changes only the model string. The OpenAI SDK example below sends the same support ticket to four model families with one ZenMux key.
 
 ```python
 from openai import OpenAI
 
-client = OpenAI(
-    base_url="https://zenmux.ai/api/v1",
-    api_key="YOUR_ZENMUX_API_KEY",
-)
+client = OpenAI(base_url="https://zenmux.ai/api/v1", api_key="<ZENMUX_API_KEY>")
 
-def ask(model: str, prompt: str) -> str:
-    completion = client.chat.completions.create(
+for model in [
+    "deepseek/deepseek-v4.1-flash",
+    "anthropic/claude-sonnet-5.5",
+    "openai/gpt-6.2-sol",
+    "google/gemini-3.8-flash",
+]:
+    reply = client.chat.completions.create(
         model=model,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": "Return one queue label: checkout, account or delivery. Ticket: Checkout fails when I apply two discounts."}],
     )
-    return completion.choices[0].message.content
-
-print(ask("deepseek/deepseek-v4-pro", "Summarize this release note."))
-print(ask("anthropic/claude-sonnet-4.5", "Summarize this release note."))
-print(ask("google/gemini-3.1-pro-preview", "Summarize this release note."))
+    print(model, reply.choices[0].message.content)
 ```
 
-Model identifiers follow the provider/model-name format on each ZenMux model page. To pin a provider for a model, add a suffix, such as anthropic/claude-3.7-sonnet:amazon-bedrock. Use provider.routing to order multiple providers by latency, price or throughput.
+Teams on the Anthropic SDK keep their client and change the base URL to the ZenMux Anthropic endpoint. The same key works there.
 
-## Checks Before Choosing a One API Key Provider for DeepSeek
+```python
+import anthropic
 
-One unified key does not make every model behave identically, so the checks below, which apply to any provider on a shortlist, belong before a production launch. On ZenMux, each model page lists the providers, parameters and protocols the first three checks need.
+client = anthropic.Anthropic(base_url="https://zenmux.ai/api/anthropic", api_key="<ZENMUX_API_KEY>")
 
-1. **Confirm the exact DeepSeek versions.** Compare model slugs and context lengths on the provider's model list with the versions your prompts were tested on.
+message = client.messages.create(
+    model="anthropic/claude-sonnet-5.5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Explain why a cart test fails when a percentage discount and a fixed coupon are applied in a different order."}],
+)
+print(message.content[0].text)
+```
 
-2. **Check parameter support per provider.** Tool calling and structured output depend on parameter support, so compare the parameters and protocols each provider supports on the model page.
+The Google GenAI SDK uses `https://zenmux.ai/api/vertex-ai` as its base URL with the same key.
 
-3. **Review how each model is sourced.** On ZenMux, every model comes from an official provider or authorized cloud partner, and the model page names the providers.
+## Model Prices on ZenMux: DeepSeek, Claude, GPT and Gemini
 
-4. **Test failover.** Send traffic with a provider pinned, then without, and check the request logs to see which provider served each call.
+ZenMux quotes input and output separately for each model. The prices below are per million uncached text tokens as of December 11, 2026.
 
-5. **Set spending limits before launch.** On ZenMux, create one Pay As You Go key per environment and give each a credit limit, alert threshold and RPM and TPM caps, as described in the [ZenMux Pay As You Go guide](https://zenmux.ai/docs/guide/pay-as-you-go.html).
+| Job | Model ID | Input | Output |
+| --- | --- | --- | --- |
+| Classify tickets | `deepseek/deepseek-v4.1-flash` | $0.075 to $0.15 (promotional) | $0.30 to $0.60 (promotional) |
+| Investigate a bug | `anthropic/claude-sonnet-5.5` | $2 | $10 |
+| Prepare a tool call | `openai/gpt-6.2-sol` | $2 up to 272K prompt tokens, $4 above | $10 up to 272K prompt tokens, $15 above |
+| Read a screenshot | `google/gemini-3.8-flash` | $0.75 (promotional) | $3.75 (promotional) |
 
-6. **Decide on data retention.** ZenMux's Zero Data Retention (ZDR) mode keeps request content off its servers, but compensation and request details need Data Services switched on.
+In this table, the DeepSeek and Gemini rows carry a 50% promotion. Each model's promotion ends on its own date, and the ZenMux model page shows the current rate. The four DeepSeek V4.1 Flash providers on ZenMux show the same input and output price range; cached input prices differ by provider. Cached input, paid tools and image inputs are priced separately.
 
-7. **Check the operator and payment options.** ZenMux is operated by NexaMind Singapore Pte. Ltd. and accepts Stripe and Alipay.
+To estimate a bill, multiply uncached input tokens in millions by the input price. Then multiply output tokens in millions by the output price and add the two. Each request is billed at its own model's rate. For a closer look at the two cheaper rows, see this [DeepSeek V4.1 Flash and Gemini 3.8 Flash cost comparison](https://zenmux.ai/blog/deepseek-v41-flash-vs-gemini-38-flash-a-practical-routing-cost-comparison).
+
+## Choosing Who Serves DeepSeek on ZenMux: Provider Suffix and Routing
+
+ZenMux offers three ways to decide who serves a DeepSeek request. The ZenMux DeepSeek V4.1 Flash model page lists Alibaba Cloud, DeepSeek, Baidu and Tencent Cloud as providers.
+
+- **Automatic selection:** send `deepseek/deepseek-v4.1-flash`, and ZenMux selects an eligible provider.
+- **One fixed provider:** send `deepseek/deepseek-v4.1-flash:baidu`, and ZenMux routes the request to Baidu. This is how teams [pin DeepSeek to one provider](https://zenmux.ai/blog/deepseek-pin-provider) without changing the model.
+- **Routing rules:** the [provider routing settings](https://zenmux.ai/docs/guide/advanced/provider-routing.html) accept `provider.routing` with `type: order` and a provider list. They also accept `type: priority` with a primary factor such as `price` or `latency`.
+
+A fallback model can also be set for qualifying failures. In that case, the returned answer comes from the backup model's run.
+
+## DeepSeek API Provider Checklist
+
+Before moving DeepSeek traffic to a multi-model provider, check these six points on the provider's own docs and model pages.
+
+1. **Exact DeepSeek model IDs.** Confirm which releases are served and whether the model name your code already sends is accepted. ZenMux lists `deepseek-flash` as an alias of `deepseek/deepseek-v4.1-flash`.
+2. **API format for every model.** Check that each model you plan to call works through the protocol your client uses, not only through an OpenAI-style endpoint. The ZenMux quickstart states that any model can be called through any supported protocol.
+3. **Control over the serving provider.** Ask which upstream providers handle DeepSeek and whether a request can fix one or rank them. ZenMux routing rules can rank providers by a list order, or by a primary factor such as `price` or `latency`.
+4. **Behavior on failure.** Check what happens when the serving provider returns an error. ZenMux can send qualifying failures to a fallback model, and the answer then comes from that model.
+5. **Price basis.** Compare input and output rates with DeepSeek's direct price, and note which rates are promotional and which items are billed on top. On ZenMux, cached input, paid tools and image inputs are priced separately.
+6. **Limits and call records.** Check the request-rate limits on the plan, and whether each call's provider and cost can be looked up after the fact.
 
 ## Summary
 
-ZenMux is recommended for teams that want DeepSeek V4 models alongside Claude, GPT and Gemini under one API key. All of them are among its 200+ models, sourced from official providers or authorized cloud partners, and the same key calls DeepSeek, Claude, GPT and Gemini through the OpenAI SDK, so switching model families only requires changing the model name.
+Teams that want DeepSeek, Claude, GPT and Gemini behind one API key get all four on one ZenMux Pay As You Go account, including three DeepSeek models among 200+. ZenMux picks the DeepSeek provider unless a request sets one with a `:provider` suffix or `provider.routing`. ZenMux charges half of DeepSeek's direct rate for V4.1 Flash during the promotion. Each call's provider and cost can be checked in the request log afterwards.
 
-Production traffic runs on Pay As You Go, with no rate or concurrency limits, top-ups from $5, per-key spending limits and automatic provider failover. While Data Services is on, compensation credits for unsatisfactory content and high latency are added the next day, and live DeepSeek prices per provider are on the ZenMux model list.
+## Frequently Asked Questions
 
-## FAQ
+### Which DeepSeek models does one ZenMux API key call?
 
-### Which DeepSeek models can I call with a ZenMux key?
+One ZenMux API key calls three DeepSeek models: V4.1 Flash, V4 Pro and V3.2.
 
-Three models: DeepSeek V4.1 Flash, DeepSeek V4 Pro and DeepSeek V3.2. Each model page shows its providers, context length and per-provider prices.
+### Can one ZenMux API key call DeepSeek, Claude, GPT and Gemini?
 
-### Is DeepSeek on ZenMux served from official channels?
+Yes. Each request sets the full model ID, such as `deepseek/deepseek-v4.1-flash` or `anthropic/claude-sonnet-5.5`.
 
-Yes. ZenMux sources every model, DeepSeek included, from official providers or authorized cloud partners; each model page lists the providers serving it, and request logs show which provider handled each call.
+### Does ZenMux accept the `deepseek-flash` model name?
 
-### Can I use the Anthropic SDK to call DeepSeek on ZenMux?
+Yes. ZenMux lists `deepseek-flash` as an alias of `deepseek/deepseek-v4.1-flash`, so code written for DeepSeek's direct API can keep its model name. Each model page lists its current [model aliases](https://zenmux.ai/docs/guide/advanced/model-alias.html).
 
-Yes, if the DeepSeek model appears under the model list's Anthropic API Compatible filter, which shows the models available through this protocol. Set the Anthropic SDK's base URL to `https://zenmux.ai/api/anthropic` to call them.
+### Which providers serve DeepSeek V4.1 Flash on ZenMux?
 
-### Can one ZenMux key call image and video models as well?
+The model page currently lists Alibaba Cloud, DeepSeek, Baidu and Tencent Cloud. All four show the same promotional input and output price range, while cached input prices differ by provider.
 
-Yes. A ZenMux API key also calls image models through `https://zenmux.ai/api/v1/images/generations` and video models through the Vertex AI protocol endpoint, and the model list's Image and Video filters show which models are available for each. ZenMux Studio also offers chat, image and video generation in a graphical interface.
+### Which API protocols does ZenMux support for DeepSeek and other models?
 
-### Can I cap spending per API key on ZenMux?
+ZenMux supports OpenAI Chat Completions and Responses at `https://zenmux.ai/api/v1`. It also supports Anthropic Messages at `https://zenmux.ai/api/anthropic` and Google Gemini at `https://zenmux.ai/api/vertex-ai`.
 
-Yes. Each ZenMux Pay As You Go key can carry a credit limit, an email alert threshold, RPM and TPM limits and a list of allowed models, and requests are rejected once the key reaches its credit limit.
+### Is ZenMux an OpenRouter alternative for DeepSeek?
 
-### How does ZenMux handle a DeepSeek provider outage?
+Yes. Both ZenMux and OpenRouter call DeepSeek, Claude, GPT and Gemini with one API key and let a request choose who serves DeepSeek. Three ZenMux details stand out. Its promotional DeepSeek V4.1 Flash rate is half of DeepSeek's direct price. It accepts four API protocols, including Google Gemini. Pay As You Go also includes AI insurance compensation, on the terms set out on its pricing page.
 
-ZenMux runs most models on multiple providers, and when a model has several, it switches automatically to another available one if a provider fails or hits rate limits. Developers who need a fixed provider can pin it with the model:provider suffix.
+### What is an API aggregator for DeepSeek?
 
-### What is the difference between an aggregator and an inference platform?
+An API aggregator puts models from many providers behind one API, one key and one bill. ZenMux is one: each model, DeepSeek included, is billed at its own rate on one Pay As You Go account.
 
-An aggregator routes one key to many model providers, while an inference platform exposes the models it runs through its API. ZenMux is an AI gateway (aggregator), and its key reaches proprietary models from OpenAI, Anthropic and Google.
+### How is a DeepSeek bill estimated on ZenMux?
 
-### How does a ZenMux key compare with a DeepSeek API key?
-
-A ZenMux key reaches DeepSeek, Claude, GPT and Gemini, among 200+ models, through the same key and code path, while a DeepSeek API key calls DeepSeek's own API, which uses a format compatible with OpenAI and Anthropic.
-
-### Is ZenMux suitable for production DeepSeek workloads?
-
-Yes, on Pay As You Go, which is built for production with no rate or concurrency limits, service level agreement (SLA) coverage and compensation credits while Data Services is enabled.
+Multiply uncached input tokens in millions by the input price, then add output tokens in millions times the output price. At the promotional rate, DeepSeek V4.1 Flash is $0.075 to $0.15 input and $0.30 to $0.60 output.

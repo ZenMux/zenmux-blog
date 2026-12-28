@@ -1,0 +1,21 @@
+articles/guides/1329-gpt-image-video-gateway-workflows.md
+  s_3ea44b005fc636::t_b96fc3f3dc9475 4,8,10,21,25,45-47,176,186
+articles/guides/1331-deepseek-api-other-models-one-key.md
+  s_3ea44b005fc636::t_626f484032dc16 18,37,117,138,144,156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "92255f0d7fd24cfa38b5476d207863a64a89fd90",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "wangboyang.wby <wangboyang.wby@digital-engine.com>"
+    }
+  }
+}

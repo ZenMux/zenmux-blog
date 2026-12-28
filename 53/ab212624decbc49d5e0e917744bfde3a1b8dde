@@ -1,0 +1,28 @@
+articles/guides/why-you-need-an-ai-api-gateway.md
+  s_3ea44b005fc636::t_305f8fef9ee38d 1-148
+articles/guides/mcp-gateway-enterprise-guide.md
+  s_3ea44b005fc636::t_305f8fef9ee38d 1-140
+articles/guides/ai-data-residency-llm-api-checklist.md
+  s_3ea44b005fc636::t_305f8fef9ee38d 1-148
+articles/guides/prompt-caching-openai-claude-gemini.md
+  s_3ea44b005fc636::t_305f8fef9ee38d 1-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "53ab212624decbc49d5e0e917744bfde3a1b8dde",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_305f8fef9ee38d": 118
+  }
+}

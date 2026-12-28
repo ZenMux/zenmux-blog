@@ -1,0 +1,55 @@
+articles/guides/best-llm-gateway-guide.md
+  s_3ea44b005fc636::t_2c048b661555a1 1-119
+articles/guides/claude-code-pricing-for-teams.md
+  s_3ea44b005fc636::t_d28fd46a83e1e9 1-202
+articles/guides/fastest-llm.md
+  s_3ea44b005fc636::t_afe396abeaa489 1-166
+articles/guides/llm-evaluation.md
+  s_3ea44b005fc636::t_4e130fe292b736 1-257
+articles/guides/llm-observability.md
+  s_3ea44b005fc636::t_7c28f36aec6026 1-188
+articles/guides/llm-rate-limits-failover.md
+  s_3ea44b005fc636::t_d6431755974cdb 1-286
+articles/guides/time-to-first-token.md
+  s_3ea44b005fc636::t_349c751e010457 1-225
+articles/guides/tool-calling-in-llms.md
+  s_3ea44b005fc636::t_f0b489701386bf 1-244
+articles/insights/ai-image-generation-models.md
+  s_3ea44b005fc636::t_6ac816e82e911b 1-172
+articles/insights/aws-bedrock-alternatives-pricing.md
+  s_3ea44b005fc636::t_0f5ebce8ae5570 1-134
+articles/insights/azure-openai-alternatives-pricing.md
+  s_3ea44b005fc636::t_6a2c36a9dd0684 1-199
+articles/insights/best-open-source-llm-enterprise.md
+  s_3ea44b005fc636::t_2b27e69eb9e194 1-140
+articles/insights/claude-enterprise-pricing-seats-vs-api.md
+  s_3ea44b005fc636::t_8c5c3a0df1f8bb 1-214
+articles/insights/deepseek-api-pricing-enterprise.md
+  s_3ea44b005fc636::t_96aa2e82940f31 1-142
+articles/insights/harness-tax.md
+  s_3ea44b005fc636::t_1c15b3839370f2 1-97
+articles/insights/llm-api-pricing-comparison.md
+  s_3ea44b005fc636::t_fc313597be1fb4 1-241
+articles/insights/self-hosted-llm-vs-managed-api-cost.md
+  s_3ea44b005fc636::t_f400aa81b0d3de 1-356
+articles/insights/speech-to-text-models.md
+  s_3ea44b005fc636::t_015280db24463b 1-120
+articles/insights/text-to-speech-models.md
+  s_3ea44b005fc636::t_e73a2e539daa42 1-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "62f6061d66166f28fe59ce6938620086a533ebfa",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  }
+}

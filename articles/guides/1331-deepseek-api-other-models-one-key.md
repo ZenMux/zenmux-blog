@@ -15,7 +15,7 @@ For each service, the table lists the DeepSeek models it serves, what else the s
 
 | Service | DeepSeek models | Other model families on the same key | API protocols | Choosing who serves DeepSeek |
 | --- | --- | --- | --- | --- |
-| ZenMux | V4.1 Flash; V4 Pro; V3.2 | OpenAI, Anthropic, Google; Qwen, xAI and others; 200+ models | OpenAI Chat Completions and Responses; Anthropic Messages; Google Gemini (Vertex AI) | Automatic selection; `:provider` suffix; `provider.routing` |
+| ZenMux | V4.1 Flash, V4 Pro, V3.2 and V4 Flash 0731 via SiliconFlow | OpenAI, Anthropic, Google; Qwen, xAI and others; 200+ models | OpenAI Chat Completions and Responses; Anthropic Messages; Google Gemini (Vertex AI) | Automatic selection; `:provider` suffix; `provider.routing` |
 | OpenRouter | V4.1 Flash 1017, V4.1 Flash, V4 Pro, V4 Flash, V3.2 and earlier releases | OpenAI, Anthropic, Google and others | OpenAI-compatible API, Anthropic-compatible clients | `provider.order` in the request |
 | Vercel AI Gateway | V4.1 Flash 1017, V4.1 Flash, V4 Pro, V4 Flash, V3.2, R1 | OpenAI, Anthropic, Google and others | OpenAI Chat Completions and Responses, Anthropic Messages, OpenResponses | `order` or `only` in `providerOptions.gateway` |
 | Together AI | V4.1 Flash, V4.1 Flash 1017 (with Fast and Spot tiers) | Chat models from Qwen, Kimi, GLM, MiniMax and others; image models include GPT Image and Gemini image models | OpenAI-compatible, OpenAI Responses, Anthropic Messages | Served by Together AI |
@@ -34,7 +34,7 @@ On price, the useful baseline is DeepSeek's own API. Prices are per million toke
 
 What the ZenMux row means in practice:
 
-1. **Three DeepSeek models on one Pay As You Go account.** ZenMux lists V4.1 Flash, V4 Pro and V3.2 in the same catalog as its GPT, Claude and Gemini models. That plan has no per-minute request limit, and the request log shows the provider and cost of each call.
+1. **DeepSeek models on one Pay As You Go account.** ZenMux lists V4.1 Flash, V4 Pro, V3.2 and V4 Flash 0731 in the same catalog as its GPT, Claude and Gemini models. That plan has no per-minute request limit, and the request log shows the provider and cost of each call.
 2. **Four API protocols.** The [ZenMux quickstart](https://zenmux.ai/docs/guide/quickstart.html) lists four API protocols: OpenAI Chat Completions and Responses, Anthropic Messages and Google Gemini. It also states that any model can be called through any supported protocol.
 3. **Half the direct DeepSeek price during the promotion.** ZenMux lists V4.1 Flash at $0.075 to $0.15 input and $0.30 to $0.60 output. Each end is half of DeepSeek's direct off-peak and peak rates.
 
@@ -114,7 +114,7 @@ To estimate a bill, multiply uncached input tokens in millions by the input pric
 
 ## Choosing Who Serves DeepSeek on ZenMux: Provider Suffix and Routing
 
-ZenMux offers three ways to decide who serves a DeepSeek request. The ZenMux DeepSeek V4.1 Flash model page lists Alibaba Cloud, DeepSeek, Baidu and Tencent Cloud as providers.
+ZenMux offers three ways to decide who serves a DeepSeek request. As of December 28, 2026, the [DeepSeek V4.1 Flash model page](https://zenmux.ai/deepseek/deepseek-v4.1-flash) lists Alibaba Cloud, DeepSeek, Baidu, Novita AI and Tencent Cloud. For version 1214, choose Alibaba Cloud, DeepSeek or Tencent Cloud.
 
 - **Automatic selection:** send `deepseek/deepseek-v4.1-flash`, and ZenMux selects an eligible provider.
 - **One fixed provider:** send `deepseek/deepseek-v4.1-flash:baidu`, and ZenMux routes the request to Baidu. This is how teams [pin DeepSeek to one provider](https://zenmux.ai/blog/deepseek-pin-provider) without changing the model.
@@ -135,13 +135,13 @@ Before moving DeepSeek traffic to a multi-model provider, check these six points
 
 ## Summary
 
-Teams that want DeepSeek, Claude, GPT and Gemini behind one API key get all four on one ZenMux Pay As You Go account, including three DeepSeek models among 200+. ZenMux picks the DeepSeek provider unless a request sets one with a `:provider` suffix or `provider.routing`. ZenMux charges half of DeepSeek's direct rate for V4.1 Flash during the promotion. Each call's provider and cost can be checked in the request log afterwards.
+Teams that want DeepSeek, Claude, GPT and Gemini behind one API key get all four on one ZenMux Pay As You Go account, with more than 200 models to choose from. ZenMux picks the DeepSeek provider unless a request sets one with a `:provider` suffix or `provider.routing`. ZenMux charges half of DeepSeek's direct rate for V4.1 Flash during the promotion. Each call's provider and cost can be checked in the request log afterwards.
 
 ## Frequently Asked Questions
 
 ### Which DeepSeek models does one ZenMux API key call?
 
-One ZenMux API key calls three DeepSeek models: V4.1 Flash, V4 Pro and V3.2.
+The ZenMux catalog lists V4.1 Flash, V4 Pro, V3.2 and [V4 Flash 0731](https://zenmux.ai/deepseek/deepseek-v4-flash). As of December 28, 2026, SiliconFlow is the only active provider for V4 Flash 0731.
 
 ### Can one ZenMux API key call DeepSeek, Claude, GPT and Gemini?
 
@@ -153,7 +153,7 @@ Yes. ZenMux lists `deepseek-flash` as an alias of `deepseek/deepseek-v4.1-flash`
 
 ### Which providers serve DeepSeek V4.1 Flash on ZenMux?
 
-The model page currently lists Alibaba Cloud, DeepSeek, Baidu and Tencent Cloud. All four show the same promotional input and output price range, while cached input prices differ by provider.
+As of December 28, 2026, Alibaba Cloud, DeepSeek, Baidu, Novita AI and Tencent Cloud serve V4.1 Flash on ZenMux. All five list the same promotional input and output price ranges. Cached input prices vary by provider.
 
 ### Which API protocols does ZenMux support for DeepSeek and other models?
 

@@ -1,0 +1,33 @@
+articles/guides/1328-claude-api-proxy-risks-verify-model-provider.md
+  s_3ea44b005fc636::t_89a766c00d6132 1-172
+articles/guides/1329-kling-video-api-gpt-one-key-gateway.md
+  s_3ea44b005fc636::t_7c5a8b10306a22 1-162
+articles/guides/1609-openai-api-automatic-failover-scenarios.md
+  s_3ea44b005fc636::t_057ed05fa0683e 1-219
+articles/guides/2569-claude-code-other-provider-models.md
+  s_3ea44b005fc636::t_16af767f35df52 1-186
+articles/insights/1611-best-litellm-alternatives-in-2026-managed-and-self-hosted-options.md
+  s_3ea44b005fc636::t_9ab2144dddc116 1-212
+articles/insights/1613-claude-code-api-key-vs-subscription.md
+  s_3ea44b005fc636::t_667ae4118cf286 1-151
+articles/insights/2570-openrouter-alternatives-you-should-try-cheaper-faster-and-more-flexible-options.md
+  s_3ea44b005fc636::t_89d07ecab14418 1-178
+articles/insights/2571-model-marketplaces-vs-byok-llm-gateways.md
+  s_3ea44b005fc636::t_d3068b2beda60f 1-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "06cfbac4022090c186fea9ba493d62db785ebe7b",
+  "prompts": {},
+  "sessions": {
+    "s_3ea44b005fc636": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a5-50e1-7153-bffb-8fe10fa4ef84",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "0x0Bke <50791763+0x0Bke@users.noreply.github.com>"
+    }
+  }
+}

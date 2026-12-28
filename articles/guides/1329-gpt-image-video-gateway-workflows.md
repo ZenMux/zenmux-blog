@@ -1,13 +1,13 @@
 ---
 title: "GPT API Gateways with Image and Video Models: 2026 Comparison and Workflow"
 slug: gpt-image-video-gateway-workflows
-description: "ZenMux lists 9 image and 19 video generation models under one API key. Compare GPT API gateways by model coverage, then run an image-to-video job."
+description: "ZenMux lists 12 image and 19 video generation models under one API key. Compare GPT API gateways by model coverage, then run an image-to-video job."
 category: Tutorials
 ---
 
-ZenMux gives GPT apps one API key for chat, image generation and video generation. It lists 9 image generation models, including GPT Image, and 19 video generation models such as Seedance, Kling and Wan. GPT Image runs on an OpenAI-compatible Images endpoint. Video runs as an asynchronous job on the ZenMux native video endpoint or its Vertex AI-compatible video endpoint. The comparison below covers six gateways, and the second half shows one image-to-video job from first frame to downloaded clip.
+ZenMux gives GPT apps one API key for chat, image generation and video generation. It lists 12 image generation models, including GPT Image, and 19 video generation models such as Seedance, Kling and Wan. GPT Image runs on an OpenAI-compatible Images endpoint. Video runs as an asynchronous job on the ZenMux native video endpoint or its Vertex AI-compatible video endpoint. The comparison below covers six gateways, and the second half shows one image-to-video job from first frame to downloaded clip.
 
-*Updated December 14, 2026. ZenMux model counts are from its model list as of December 11, 2026.*
+*Updated December 28, 2026. The counts below include each model ID in the [ZenMux model catalog](https://zenmux.ai/models) with image or video output on that date.*
 
 ## TL;DR
 
@@ -18,11 +18,11 @@ ZenMux gives GPT apps one API key for chat, image generation and video generatio
 
 ## GPT API Gateways and Aggregators with Image and Video Models Compared
 
-ZenMux puts GPT Image and its video models on one account, so a GPT product can add image and video without opening a second one. For the other gateways, the table lists only the image and video model families that ZenMux also offers, so each row can be compared like for like. Model lists change often, so the table names models rather than totals.
+ZenMux puts GPT Image and its video models on one account, so a GPT product can add image and video without opening a second one. For the other gateways, the table lists only the image and video model families that ZenMux also offers, so each row can be compared like for like. The ZenMux row gives totals and examples. The other rows show selected model families.
 
 | Gateway | Image generation models (families also on ZenMux) | Video generation models (families also on ZenMux) | API format for image and video |
 | --- | --- | --- | --- |
-| ZenMux | 9 models in total; GPT Image 1.5, 2, 2.5 and 2.6; MiniMax H3 Image | 19 models in total; Seedance 2.0, 2.5 and 2.5 Flash; Kling 3.0 and 4.0, Wan 3.0; MiniMax H3, PixVerse V6, FLUX.3 Video | OpenAI Images (`POST /api/v1/images/generations`); native video (`POST /api/v1/videos`), docs list Seedance 2.0; Vertex AI-compatible video, guide examples include Seedance |
+| ZenMux | 12 models including GPT Image 1.5, 2, 2.5 and 2.6, MiniMax H3 Image, LLaDA-Image, Muse Image and Grok Imagine Image | 19 models including Seedance 2.0, 2.5 and 2.6, Kling 4.0 and 4.5 Preview, Wan 3.0, HappyWan, MiniMax H3, PixVerse V6 and FLUX.3 Video | OpenAI Images (`POST /api/v1/images/generations`); native video (`POST /api/v1/videos`), docs list Seedance 2.0; Vertex AI-compatible video, guide examples include Seedance |
 | OpenRouter | GPT Image 2, 2.5 and 2.6 | Seedance 2.0 and 2.5, Wan 3.0 | Image API (`POST /api/v1/images`); asynchronous video API (`POST /api/v1/videos`) |
 | Vercel AI Gateway | GPT Image 2, 2.5 and 2.6, MiniMax H3 Image | Seedance 2.0 and 2.5, Kling 3.0, Wan 3.0, MiniMax H3 | Images through the AI SDK, TanStack AI or Chat Completions; video through the AI SDK `experimental_generateVideo` function |
 | fal | GPT Image 2, 2.5 and 2.6 | Kling 3 and 4, Seedance 2.0 and 2.5, Wan 3.0, MiniMax H3, PixVerse V6 | One endpoint per model; Async Queue API on `queue.fal.run` |
@@ -42,9 +42,9 @@ For a broader roundup of plans and setup, see [GPT API gateways that support ima
 ZenMux groups its image and video generation models by billing unit, and each model page lists the current rates. The ZenMux model catalog lists 200+ models in total. The families below come from the ZenMux model list.
 
 - **GPT Image models:** `openai/gpt-image-1.5`, `openai/gpt-image-2`, and the Flare and Sunburst versions of GPT Image 2.5 and 2.6. GPT Image 2 and later list per-million-token input rates.
-- **Other image models:** MiniMax H3 Image and H3 Image Highspeed, and inclusionAI LLaDA-Image-Turbo.
-- **Seedance video models:** `bytedance/doubao-seedance-2.0`, `bytedance/doubao-seedance-2.5` and `bytedance/doubao-seedance-2.5-flash`, priced per million tokens.
-- **Kling video models:** Kling 3.0, 3.0 Turbo, 3.0 Omni, 4.0 and 4.0 Flash, priced per second of video.
+- **Other image models:** MiniMax H3 Image and H3 Image Highspeed, inclusionAI LLaDA-Image and LLaDA-Image-Turbo, Meta Muse Image 1.0 and xAI Grok Imagine Image 2.0.
+- **Seedance video models:** `bytedance/doubao-seedance-2.0`, `bytedance/doubao-seedance-2.5`, `bytedance/doubao-seedance-2.5-flash`, `bytedance/doubao-seedance-2.6` and `bytedance/doubao-seedance-2.6-flash`, priced per million tokens.
+- **Kling video models:** Kling 4.0, 4.0 Flash and 4.5 Preview, priced per second of video.
 - **Wan video models:** Wan 3.0 Video, Wan 3.0 Video Prime, HappyWan and HappyWan Prime, priced per second.
 - **MiniMax, PixVerse and FLUX video models:** MiniMax H3, H3 Lite, H3 Max and H3 Highspeed, PixVerse C1 and V6, and FLUX.3 Video, priced per second.
 
@@ -173,7 +173,7 @@ Rejected stills and repeat renders belong in the numerator when they were billed
 
 ## Summary
 
-A GPT app can add image and video generation on ZenMux without a second account. It lists 9 image generation models, including GPT Image 1.5 to 2.6, and 19 video generation models from Seedance, Kling, Wan, MiniMax, PixVerse and FLUX. All usage, from chat calls to video renders, draws from one prepaid balance. Video runs as an asynchronous job, and the saved job ID lets a worker resume after a restart. Cost per clip equals all billed stills and renders divided by the clips accepted for delivery.
+A GPT app can add image and video generation on ZenMux without a second account. It lists 12 image generation models, including GPT Image 1.5 to 2.6, and 19 video generation models from Seedance, Kling, Wan, MiniMax, PixVerse and FLUX. All usage, from chat calls to video renders, draws from one prepaid balance. Video runs as an asynchronous job, and the saved job ID lets a worker resume after a restart. Cost per clip equals all billed stills and renders divided by the clips accepted for delivery.
 
 ## Frequently Asked Questions
 
@@ -183,7 +183,7 @@ ZenMux, OpenRouter, Vercel AI Gateway, fal and Replicate each list GPT Image tog
 
 ### How many image and video generation models does ZenMux list?
 
-ZenMux lists 9 image generation models and 19 video generation models. The full model catalog lists 200+ models across text, image and video. Each model page shows its billing unit and current rates.
+ZenMux lists 12 image generation models and 19 video generation models. The full model catalog lists 200+ models across text, image and video. Each model page shows its billing unit and current rates.
 
 ### Which API format does ZenMux use for image and video?
 
